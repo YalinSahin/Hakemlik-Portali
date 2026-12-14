@@ -4,638 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Türkiye Eskrim Federasyonu Hakem Portalı</title>
-  <style>
-    :root {
-      --bg: #ffffff;
-      --surface: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --purple: #6d28d9;
-      --purple-bg: #f3e8ff;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px 20px 64px;
-    }
-
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .logo-box {
-      width: 62px;
-      height: 62px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    }
-
-    .logo-box img {
-      width: 52px;
-      height: 52px;
-      object-fit: contain;
-    }
-
-    .portal-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: -0.01em;
-    }
-
-    .portal-subtitle {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Giriş & Kayıt */
-    .auth-wrapper {
-      max-width: 460px;
-      margin: 48px auto;
-      padding: 0 16px;
-    }
-
-    .auth-card {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 26px;
-      background: #fff;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 10px;
-      margin: 18px 0;
-      border: 1px solid var(--border);
-    }
-
-    .auth-tab-btn {
-      padding: 8px;
-      border: none;
-      border-radius: 7px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      background: transparent;
-      color: var(--muted);
-    }
-
-    .auth-tab-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    }
-
-    .quick-demo-box {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--border-strong);
-    }
-
-    .demo-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .demo-pill {
-      font-size: 12px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .demo-pill:hover { background: #e2e8f0; }
-
-    /* Header & Sekmeler */
-    .top-header {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-top-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      width: 100%;
-    }
-
-    .user-badge-area {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .role-badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .role-master { background: var(--purple-bg); color: var(--purple); border: 1px solid #d8b4fe; }
-    .role-mhk { background: var(--amber-bg); color: var(--amber); border: 1px solid #fde68a; }
-    .role-user { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
-
-    .nav-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 9px 15px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn:hover { background: var(--surface); color: var(--text); }
-    .tab-btn.active { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
-    .tab-btn.logout-btn { margin-left: auto; color: var(--red); }
-    .tab-btn.logout-btn:hover { background: var(--red-bg); }
-
-    .tab-panel { display: none; margin-top: 24px; }
-    .tab-panel.active { display: block; }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .section-header h2 { font-size: 17px; font-weight: 700; }
-
-    .card-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 18px;
-    }
-
-    .sub-section-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      padding-bottom: 8px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    /* Vize Durumu Stilleri */
-    .visa-status-active {
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--green);
-      letter-spacing: 0.03em;
-    }
-
-    .visa-status-inactive {
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--red);
-      letter-spacing: 0.03em;
-    }
-
-    .req-doc-list {
-      margin: 10px 0 0 18px;
-      font-size: 13.5px;
-      color: #334155;
-    }
-
-    .req-doc-list li { margin-bottom: 5px; }
-
-    /* Butonlar & Etiketler */
-    .btn-blue {
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-blue:hover { background: var(--primary-hover); }
-    .btn-blue.applied { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
-
-    .btn-green {
-      background: var(--green);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-red {
-      background: var(--red);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 7px 13px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .calendar-link-btn {
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .status-pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .st-ok { background: var(--green-bg); color: var(--green); }
-    .st-wait { background: var(--amber-bg); color: var(--amber); }
-    .st-reject { background: var(--red-bg); color: var(--red); }
-
-    /* Formlar */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 8px;
-    }
-
-    .form-group.full { grid-column: 1 / -1; }
-
-    label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-    }
-
-    .checkbox-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .checkbox-inline input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    input, select, textarea {
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      color: var(--text);
-      background: #fff;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-    }
-
-    /* Müsabaka Kartları */
-    .match-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 15px 18px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .match-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
-    .match-meta { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
-    .tag { background: var(--surface); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; font-size: 12px; color: var(--text); }
-
-    /* Sezon Matrisi */
-    .matrix-wrapper {
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      overflow: auto;
-      max-height: 520px;
-      background: #fff;
-    }
-
-    table.season-matrix {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      min-width: 1380px;
-      font-size: 12px;
-    }
-
-    table.season-matrix th, table.season-matrix td {
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-      padding: 7px 5px;
-    }
-
-    table.season-matrix thead tr:first-child th {
-      position: sticky;
-      top: 0;
-      z-index: 3;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 9px 6px;
-      border-bottom: 2px solid var(--border-strong);
-    }
-
-    table.season-matrix thead tr:nth-child(2) th {
-      position: sticky;
-      top: 37px;
-      z-index: 3;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 4px;
-      background: var(--surface);
-      border-bottom: 2px solid var(--border-strong);
-    }
-
-    .th-corner { left: 0; z-index: 4 !important; background: #f1f5f9 !important; min-width: 132px; text-align: left !important; padding-left: 10px !important; }
-    .th-epe { background: #eff6ff !important; color: #1e40af; }
-    .th-flore { background: #fef2f2 !important; color: #991b1b; }
-    .th-kilic { background: #f0fdf4 !important; color: #166534; }
-    .weapon-divider-left { border-left: 2px solid var(--border-strong) !important; }
-
-    .td-weekend {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      background: #f8fafc;
-      font-weight: 600;
-      text-align: left !important;
-      padding-left: 10px !important;
-      white-space: nowrap;
-      border-right: 2px solid var(--border-strong) !important;
-    }
-
-    .cell-empty { color: #cbd5e1; }
-    .cell-event { background: #eff6ff; color: #1d4ed8; font-weight: 700; cursor: pointer; }
-    .cell-event:hover { background: #dbeafe; }
-    .cell-event.applied-cell { background: #dcfce7; color: #15803d; }
-    .cell-event.selected-cell { outline: 2px solid #2563eb; outline-offset: -2px; }
-
-    .selected-event-box {
-      margin-top: 14px;
-      border: 1px solid #bfdbfe;
-      background: #f8fafc;
-      border-radius: 10px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    /* Açılır Kapanır Gruplar (MHK Maç & Kişi Grupları) */
-    details.accordion-group {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: var(--surface);
-      overflow: hidden;
-    }
-
-    details.accordion-group > summary {
-      padding: 12px 16px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      list-style: none;
-    }
-
-    details.accordion-group > summary::-webkit-details-marker { display: none; }
-
-    .accordion-body {
-      background: #fff;
-      padding: 12px 16px;
-      border-top: 1px solid var(--border);
-    }
-
-    .applicant-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 9px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13.5px;
-    }
-
-    .applicant-row:last-child { border-bottom: none; }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-    }
-
-    table.data-table th, table.data-table td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    table.data-table th {
-      background: var(--surface);
-      font-weight: 600;
-      color: #475569;
-      font-size: 12.5px;
-    }
-
-    .stats-pill {
-      background: #eff6ff;
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-    }
-
-    .perm-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      margin-right: 10px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .alert-banner {
-      background: var(--amber-bg);
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 11px 15px;
-      border-radius: 9px;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    /* Güncel Hakem Listesi Modalı / Paneli */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 200;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 820px;
-      width: 100%;
-      max-height: 85vh;
-      overflow: auto;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: #0f172a;
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: none;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-      z-index: 300;
-    }
-
-    @media print {
-      body * { visibility: hidden; }
-      #printableRefereeList, #printableRefereeList * { visibility: visible; }
-      #printableRefereeList {
-        position: static;
-        width: 100%;
-        box-shadow: none;
-        border: none;
-        padding: 0;
-      }
-      .no-print { display: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-  <!-- 1. GİRİŞ & KAYIT OL EKRANI -->
-  <div class="auth-wrapper" id="authView">
+  <!-- 1. GİRİŞ & KAYIT (BAŞVURU) EKRANI -->
+  <div class="auth-wrapper login-mode" id="authView">
     <div class="auth-card">
       <div class="brand-row">
         <div class="logo-box">
@@ -657,68 +31,149 @@
       </div>
 
       <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label>E-Posta Adresi</label>
-          <input type="email" id="loginEmail" placeholder="ornek@eskrim.org.tr" required />
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Kullanıcı Adı (T.C. Kimlik No)</label>
+          <input type="text" id="loginUsername" maxlength="11" placeholder="11 haneli T.C. Kimlik Numaranız" required />
         </div>
-        <div class="form-group">
+        <div class="form-group" style="margin-bottom:14px;">
           <label>Şifre</label>
           <input type="password" id="loginPassword" placeholder="••••••" required />
         </div>
-        <button type="submit" class="btn-blue" style="width:100%; margin-top:6px; padding:10px;">Giriş Yap</button>
+        <button type="submit" class="btn-blue" style="width:100%; padding:10px;">Giriş Yap</button>
       </form>
 
       <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
-        <div class="form-group">
-          <label>Ad Soyad</label>
-          <input type="text" id="regName" placeholder="Adınız Soyadınız" required />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Ad</label>
+            <input type="text" id="regFirstName" placeholder="Adınız" required />
+          </div>
+          <div class="form-group">
+            <label>Soyad</label>
+            <input type="text" id="regLastName" placeholder="Soyadınız" required />
+          </div>
+          <div class="form-group">
+            <label>Doğum Tarihi</label>
+            <input type="date" id="regBirthDate" required />
+          </div>
+          <div class="form-group">
+            <label>Cinsiyet</label>
+            <select id="regGender" required>
+              <option value="">Seçiniz...</option>
+              <option value="Erkek">Erkek</option>
+              <option value="Kadın">Kadın</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ülke</label>
+            <select id="regCountry" onchange="handleCountryChange()" required>
+              <option value="TR" selected>Türkiye</option>
+              <option value="AZ">Azerbaycan</option>
+              <option value="KKTC">KKTC</option>
+              <option value="DE">Almanya</option>
+              <option value="FR">Fransa</option>
+              <option value="IT">İtalya</option>
+              <option value="OTHER">Diğer</option>
+            </select>
+          </div>
+          <div class="form-group" id="regTcGroup">
+            <label>T.C. Kimlik No (Kullanıcı Adınız Olacaktır)</label>
+            <input type="text" id="regTc" maxlength="11" placeholder="11 haneli T.C. Kimlik No" required />
+          </div>
+          <div class="form-group" id="regPassportGroup" style="display:none;">
+            <label>Pasaport No (Kullanıcı Adınız Olacaktır)</label>
+            <input type="text" id="regPassport" placeholder="Pasaport Numaranız" />
+          </div>
+          <div class="form-group full">
+            <label>Eğitim Durumu</label>
+            <select id="regEducation" required>
+              <option value="">Seçiniz...</option>
+              <option value="Lise">Lise</option>
+              <option value="Ön Lisans">Ön Lisans</option>
+              <option value="Lisans">Lisans</option>
+              <option value="Yüksek Lisans">Yüksek Lisans</option>
+              <option value="Doktora">Doktora</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label class="checkbox-inline" style="margin:2px 0;">
-            <input type="checkbox" id="regIsCitizen" checked onchange="toggleIdentityInput('regIsCitizen', 'regTcGroup', 'regPassportGroup')" />
-            T.C. vatandaşıyım
-          </label>
+
+        <div class="reg-section-spacer">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Hakemlik Derecesi</label>
+              <select id="regDegree" required>
+                <option value="">Seçiniz...</option>
+                <option value="Aday">Aday</option>
+                <option value="İl">İl</option>
+                <option value="Ulusal">Ulusal</option>
+                <option value="Uluslararası">Uluslararası</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Bölgesi</label>
+              <select id="regRegion" class="city-select" required></select>
+            </div>
+          </div>
         </div>
-        <div class="form-group" id="regTcGroup">
-          <label>T.C. Kimlik Numarası</label>
-          <input type="text" id="regTc" maxlength="11" placeholder="11 haneli TC No" />
+
+        <div class="reg-section-spacer">
+          <h3 class="reg-sub-heading">Adres ve İletişim Bilgileri</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cep Telefonu No</label>
+              <input type="tel" id="regPhone" placeholder="05XX XXX XX XX" required />
+            </div>
+            <div class="form-group">
+              <label>E-Posta</label>
+              <input type="email" id="regEmail" placeholder="ornek@eposta.com" required />
+            </div>
+            <div class="form-group">
+              <label>İl (Şehir)</label>
+              <select id="regAddrCity" class="city-select" required></select>
+            </div>
+            <div class="form-group">
+              <label>İlçe</label>
+              <input type="text" id="regAddrDistrict" placeholder="Örn: Çankaya" required />
+            </div>
+            <div class="form-group">
+              <label>Mahalle / Semt</label>
+              <input type="text" id="regAddrNeighborhood" placeholder="Örn: Bahçelievler Mah." required />
+            </div>
+            <div class="form-group">
+              <label>Cadde / Sokak</label>
+              <input type="text" id="regAddrStreet" placeholder="Örn: 7. Cadde" required />
+            </div>
+            <div class="form-group full">
+              <label>Bina / Kapı No</label>
+              <input type="text" id="regAddrBuilding" placeholder="Örn: No: 14 Daire: 5" required />
+            </div>
+          </div>
         </div>
-        <div class="form-group" id="regPassportGroup" style="display:none;">
-          <label>Pasaport Numarası</label>
-          <input type="text" id="regPassport" placeholder="Pasaport No" />
+
+        <div class="reg-section-spacer">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Şifre Belirle</label>
+              <input type="password" id="regPassword" placeholder="Şifreniz" required />
+            </div>
+            <div class="form-group">
+              <label>Şifre Onay (Tekrar)</label>
+              <input type="password" id="regPasswordConfirm" placeholder="Şifrenizi tekrar girin" required />
+            </div>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Hakem Bölgesi (İl)</label>
-          <select id="regRegion">
-            <option>Ankara</option>
-            <option>İstanbul</option>
-            <option>İzmir</option>
-            <option>Bursa</option>
-            <option>Kocaeli</option>
-            <option>Antalya</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Hakemlik Derecesi / Lisans</label>
-          <input type="text" id="regLicense" placeholder="Örn: Ulusal hakem" required />
-        </div>
-        <div class="form-group">
-          <label>E-Posta Adresi</label>
-          <input type="email" id="regEmail" placeholder="hakem@ornek.com" required />
-        </div>
-        <div class="form-group">
-          <label>Şifre Oluştur</label>
-          <input type="password" id="regPassword" placeholder="En az 6 karakter" required />
-        </div>
-        <button type="submit" class="btn-blue" style="width:100%; margin-top:6px; padding:10px;">Kayıt Başvurusu Gönder</button>
+
+        <button type="submit" class="btn-blue" style="width:100%; margin-top:16px; padding:11px; font-size:14.5px;">
+          Başvur
+        </button>
       </form>
 
       <div class="quick-demo-box">
-        <div style="font-size:11.5px; color:var(--muted); font-weight:600;">PROTOTİP HIZLI GİRİŞ (3 ROL TESTİ):</div>
+        <div style="font-size:11.5px; color:var(--muted); font-weight:600;">PROTOTİP HIZLI GİRİŞ (KULLANICI ADI = TC):</div>
         <div class="demo-btns">
-          <button type="button" class="demo-pill" onclick="quickLogin('master@eskrim.org.tr')">👑 Master Hesap (TEF)</button>
-          <button type="button" class="demo-pill" onclick="quickLogin('mhk@eskrim.org.tr')">⚖️ MHK Hesabı</button>
-          <button type="button" class="demo-pill" onclick="quickLogin('hakem@eskrim.org.tr')">🤺 Hakem (Ulusal hakem)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('10000000000')">👑 Master (10000000000)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('20000000000')">⚖️ MHK (20000000000)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('12345678901')">🤺 Hakem (12345678901)</button>
         </div>
       </div>
     </div>
@@ -752,10 +207,9 @@
     </header>
 
     <div id="pendingAccountBanner" class="alert-banner" style="display:none; margin-top:16px;">
-      ⚠️ Hesabınız henüz <strong>MHK / Federasyon onayı</strong> bekliyor. Profil ve vize evraklarınızı yükleyebilirsiniz; hesabınız onaylandığında müsabaka başvurularınız aktifleşecektir.
+      ⚠️ Başvurunuz henüz <strong>MHK / Federasyon onayı</strong> bekliyor. Vize evraklarınızı yükleyebilirsiniz; hesabınız onaylandığında müsabaka başvurularınız aktifleşecektir.
     </div>
 
-    <!-- SEKME 1: MÜSABAKA LİSTESİ -->
     <section id="tab-musabakalar" class="tab-panel">
       <div class="section-header">
         <h2>Açık Müsabakalar ve Görev Başvurusu</h2>
@@ -766,7 +220,6 @@
       <div id="matchCardsContainer"></div>
     </section>
 
-    <!-- SEKME 1B: SEZON TAKVİMİ MATRİSİ -->
     <section id="tab-takvim-matris" class="tab-panel">
       <div class="section-header">
         <h2>2026–2027 Sezonu Müsabaka Matrisi</h2>
@@ -787,14 +240,12 @@
       </div>
     </section>
 
-    <!-- SEKME 2: VİZE & EVRAKLAR (NORMAL KULLANICI) -->
     <section id="tab-evraklar" class="tab-panel">
       <div class="section-header">
         <h2>Hakem Vizesi ve Evrak İşlemleri</h2>
         <span class="portal-subtitle">Vize yenileme için istenen belgeleri yükleyip gönderebilirsiniz</span>
       </div>
 
-      <!-- Genel İstenen Belgeler + Lisans & Vize Durumu -->
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--border);">
           <div>
@@ -818,7 +269,6 @@
         </div>
       </div>
 
-      <!-- Belge Yükleme ve Gönderme -->
       <div class="card-box">
         <h3 class="sub-section-title">Belge Yükle ve Gönder</h3>
         <form onsubmit="uploadDocument(event)" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
@@ -839,7 +289,6 @@
         </form>
       </div>
 
-      <!-- Yüklenen Belgeler Listesi -->
       <div class="card-box" style="padding:0; overflow-x:auto;">
         <table class="data-table">
           <thead>
@@ -856,7 +305,6 @@
       </div>
     </section>
 
-    <!-- SEKME 3: PROFİLİM (ALT BAŞLIK GRUPLU) -->
     <section id="tab-profil" class="tab-panel">
       <div class="section-header">
         <h2>Profilim</h2>
@@ -864,7 +312,6 @@
       </div>
 
       <form onsubmit="saveProfile(event)">
-        <!-- 1. Alt Başlık: Kişisel Bilgiler -->
         <div class="card-box">
           <h3 class="sub-section-title">Kişisel Bilgiler</h3>
           <div class="form-grid">
@@ -874,53 +321,89 @@
             </div>
             <div class="form-group">
               <label>Hakemlik Derecesi</label>
-              <input type="text" id="profLicense" placeholder="Örn: Ulusal hakem" />
+              <select id="profLicense">
+                <option value="Aday">Aday</option>
+                <option value="İl">İl</option>
+                <option value="Ulusal">Ulusal</option>
+                <option value="Uluslararası">Uluslararası</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Hakem Bölgesi (İl)</label>
-              <input type="text" id="profRegion" />
+              <select id="profRegion" class="city-select"></select>
+            </div>
+            <div class="form-group">
+              <label>Doğum Tarihi</label>
+              <input type="date" id="profBirthDate" />
+            </div>
+            <div class="form-group">
+              <label>Cinsiyet</label>
+              <select id="profGender">
+                <option value="Erkek">Erkek</option>
+                <option value="Kadın">Kadın</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Eğitim Durumu</label>
+              <select id="profEducation">
+                <option value="Lise">Lise</option>
+                <option value="Ön Lisans">Ön Lisans</option>
+                <option value="Lisans">Lisans</option>
+                <option value="Yüksek Lisans">Yüksek Lisans</option>
+                <option value="Doktora">Doktora</option>
+              </select>
             </div>
             <div class="form-group">
               <label>Telefon Numarası</label>
               <input type="tel" id="profPhone" />
             </div>
-            <div class="form-group full" style="margin-bottom:2px;">
+            <div class="form-group">
+              <label>E-Posta</label>
+              <input type="email" id="profEmail" />
+            </div>
+            <div class="form-group full" style="margin-top:4px;">
               <label class="checkbox-inline">
                 <input type="checkbox" id="profIsCitizen" onchange="toggleIdentityInput('profIsCitizen', 'profTcGroup', 'profPassportGroup')" />
                 T.C. vatandaşıyım
               </label>
             </div>
             <div class="form-group" id="profTcGroup">
-              <label>T.C. Kimlik Numarası</label>
-              <input type="text" id="profTc" maxlength="11" placeholder="11 haneli T.C. Kimlik No" />
+              <label>T.C. Kimlik Numarası (Kullanıcı Adı)</label>
+              <input type="text" id="profTc" maxlength="11" />
             </div>
             <div class="form-group" id="profPassportGroup" style="display:none;">
-              <label>Pasaport Numarası</label>
-              <input type="text" id="profPassport" placeholder="Pasaport Numarası" />
+              <label>Pasaport Numarası (Kullanıcı Adı)</label>
+              <input type="text" id="profPassport" />
             </div>
           </div>
         </div>
 
-        <!-- 2. Alt Başlık: Adres -->
         <div class="card-box">
           <h3 class="sub-section-title">Adres</h3>
           <div class="form-grid">
             <div class="form-group">
-              <label>İl</label>
-              <input type="text" id="profCity" placeholder="Örn: Ankara" />
+              <label>İl (Şehir)</label>
+              <select id="profCity" class="city-select"></select>
             </div>
             <div class="form-group">
               <label>İlçe</label>
               <input type="text" id="profDistrict" placeholder="Örn: Çankaya" />
             </div>
+            <div class="form-group">
+              <label>Mahalle / Semt</label>
+              <input type="text" id="profNeighborhood" placeholder="Mahalle" />
+            </div>
+            <div class="form-group">
+              <label>Cadde / Sokak</label>
+              <input type="text" id="profStreet" placeholder="Cadde / Sokak" />
+            </div>
             <div class="form-group full">
-              <label>Açık Adres</label>
-              <textarea rows="2" id="profAddress" placeholder="Mahalle, cadde/sokak, kapı no..."></textarea>
+              <label>Bina / Kapı No</label>
+              <input type="text" id="profBuilding" placeholder="Bina ve daire numarası" />
             </div>
           </div>
         </div>
 
-        <!-- 3. Alt Başlık: Banka Bilgileri -->
         <div class="card-box">
           <h3 class="sub-section-title">Banka Bilgileri</h3>
           <div class="form-grid">
@@ -947,7 +430,6 @@
           </div>
         </div>
 
-        <!-- 4. Alt Başlık: KVKK Onayı -->
         <div class="card-box">
           <h3 class="sub-section-title">KVKK Aydınlatma ve Onay</h3>
           <p style="font-size:13.5px; color:#334155; margin-bottom:10px;">
@@ -962,7 +444,6 @@
           </label>
         </div>
 
-        <!-- 5. Alt Başlık: Ek Bilgiler -->
         <div class="card-box">
           <h3 class="sub-section-title">Ek Bilgiler</h3>
           <div class="form-grid">
@@ -993,7 +474,6 @@
       </form>
     </section>
 
-    <!-- SEKME 4: KAYITLAR -->
     <section id="tab-kayitlar" class="tab-panel">
       <div class="section-header">
         <h2>2026–2027 Sezonu Görev Kayıtları</h2>
@@ -1054,14 +534,12 @@
       </details>
     </section>
 
-    <!-- SEKME 5: MHK & MASTER ONAY MERKEZİ -->
     <section id="tab-mhk-panel" class="tab-panel">
       <div class="section-header">
         <h2>MHK Onay ve Başvuru Takip Merkezi</h2>
         <span class="portal-subtitle">Başvurular, vize belgeleri ve güncel hakem listesi</span>
       </div>
 
-      <!-- 1. Müsabaka Görev Başvuruları (Maç Maç Açılır Kapanır) -->
       <div class="card-box">
         <h3 class="sub-section-title">Müsabaka Görev Başvuruları (Maç Bazlı)</h3>
         <div id="mhkMatchAccordions"></div>
@@ -1074,19 +552,17 @@
         </div>
       </div>
 
-      <!-- 2. Vize ve Belge Kontrolü (Kişi Kişi Gruplu, TC Yerine Hakemlik Derecesi) -->
       <div class="card-box">
         <h3 class="sub-section-title">Vize ve Belge Kontrolü (Kişi Bazlı)</h3>
         <div id="mhkPersonDocAccordions"></div>
       </div>
 
-      <!-- 3. Yeni Hakem Kayıt Onayları -->
       <div class="card-box">
         <h3 class="sub-section-title">Yeni Hakem Kayıt Başvuruları</h3>
         <div style="overflow-x:auto;">
           <table class="data-table">
             <thead>
-              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>E-Posta</th><th>Durum</th><th>İşlem</th></tr>
+              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>Kullanıcı Adı (TC)</th><th>Durum</th><th>İşlem</th></tr>
             </thead>
             <tbody id="mhkUserApprovalBody"></tbody>
           </table>
@@ -1094,7 +570,6 @@
       </div>
     </section>
 
-    <!-- SEKME 6: MASTER YETKİ & SİSTEM YÖNETİMİ -->
     <section id="tab-master-panel" class="tab-panel">
       <div class="section-header">
         <h2>Master Yönetim — Rol, Yetki ve Müsabaka Tanımlama</h2>
@@ -1178,871 +653,10 @@
 
   <div class="toast" id="toast"></div>
 
-  <script>
-    const STORAGE_KEY = "tef_portal_state_v2";
-
-    const DEFAULT_STATE = {
-      currentUserEmail: null,
-      users: [
-        {
-          email: "master@eskrim.org.tr",
-          password: "123",
-          name: "TEF Sistem Yöneticisi (Master)",
-          role: "master",
-          approved: true,
-          visaActive: true,
-          isCitizen: true,
-          tc: "10000000000",
-          passport: "",
-          region: "Ankara",
-          city: "Ankara",
-          district: "Çankaya",
-          license: "Master Yetkili",
-          phone: "+90 312 000 00 00",
-          bank: "T.C. Ziraat Bankası",
-          iban: "TR00 0000 0000 0000 0000 0000 00",
-          address: "Türkiye Eskrim Federasyonu Merkezi",
-          kvkkApproved: true,
-          height: "",
-          weight: "",
-          blood: "",
-          permissions: { canApproveDocs: true, canManageMatches: true, canAssignReferees: true }
-        },
-        {
-          email: "mhk@eskrim.org.tr",
-          password: "123",
-          name: "Ahmet Yılmaz",
-          role: "mhk",
-          approved: true,
-          visaActive: true,
-          isCitizen: true,
-          tc: "20000000000",
-          passport: "",
-          region: "Ankara",
-          city: "Ankara",
-          district: "Çankaya",
-          license: "MHK Kurulu / Uluslararası hakem",
-          phone: "+90 532 000 00 00",
-          bank: "Türkiye Vakıflar Bankası (VakıfBank)",
-          iban: "TR11 0000 0000 0000 0000 0000 00",
-          address: "Çankaya / Ankara",
-          kvkkApproved: true,
-          height: "180",
-          weight: "82",
-          blood: "A Rh+",
-          permissions: { canApproveDocs: true, canManageMatches: true, canAssignReferees: true }
-        },
-        {
-          email: "hakem@eskrim.org.tr",
-          password: "123",
-          name: "Yalın Şahin",
-          role: "user",
-          approved: true,
-          visaActive: true,
-          isCitizen: true,
-          tc: "12345678901",
-          passport: "",
-          region: "Ankara",
-          city: "Ankara",
-          district: "Çankaya",
-          license: "Ulusal hakem",
-          phone: "+90 5XX XXX XX XX",
-          bank: "T.C. Ziraat Bankası",
-          iban: "TR00 0001 0000 0000 0000 0000 00",
-          address: "Alacaatlı / Çankaya / Ankara",
-          kvkkApproved: true,
-          height: "183",
-          weight: "78",
-          blood: "0 Rh+",
-          permissions: { canApproveDocs: false, canManageMatches: false, canAssignReferees: false }
-        },
-        {
-          email: "zeynep@ornek.com",
-          password: "123",
-          name: "Zeynep Kaya",
-          role: "user",
-          approved: false,
-          visaActive: false,
-          isCitizen: true,
-          tc: "34567890123",
-          passport: "",
-          region: "İstanbul",
-          city: "İstanbul",
-          district: "Kadıköy",
-          license: "İl hakemi",
-          phone: "+90 555 111 22 33",
-          bank: "Türkiye İş Bankası",
-          iban: "TR22 0000 0000 0000 0000 0000 00",
-          address: "Kadıköy / İstanbul",
-          kvkkApproved: false,
-          height: "168",
-          weight: "59",
-          blood: "B Rh+",
-          permissions: { canApproveDocs: false, canManageMatches: false, canAssignReferees: false }
-        }
-      ],
-      documents: [
-        {
-          id: "doc-1",
-          userEmail: "hakem@eskrim.org.tr",
-          userName: "Yalın Şahin",
-          type: "Vize Yenileme Dekontu",
-          fileName: "vize_dekont_2026.pdf",
-          date: "10 Ara 2026",
-          status: "Onaylandı",
-          note: "Vize onaylandı."
-        },
-        {
-          id: "doc-2",
-          userEmail: "zeynep@ornek.com",
-          userName: "Zeynep Kaya",
-          type: "Sağlık Raporu",
-          fileName: "saglik_raporu_zeynep.pdf",
-          date: "12 Ara 2026",
-          status: "İnceleniyor",
-          note: "MHK kontrolü bekleniyor."
-        }
-      ],
-      matches: [
-        {
-          id: "jan16-epe-u14",
-          title: "U14 & Yıldızlar Türkiye Şampiyonası",
-          date: "16–17 Ocak 2027",
-          city: "Ankara — Yenimahalle",
-          weapons: "Epe • Flöre • Kılıç",
-          applicants: ["hakem@eskrim.org.tr"],
-          approvedApplicants: []
-        },
-        {
-          id: "feb06-epe-genc",
-          title: "Gençler Açık Turnuva (Ulusal Sıralama)",
-          date: "06–07 Şubat 2027",
-          city: "İstanbul — Burhan Felek",
-          weapons: "Epe • Kılıç",
-          applicants: ["hakem@eskrim.org.tr"],
-          approvedApplicants: []
-        },
-        {
-          id: "feb20-flore-buyuk",
-          title: "Büyükler Federasyon Kupası",
-          date: "20–21 Şubat 2027",
-          city: "İzmir — Halkapınar",
-          weapons: "Tüm Silahlar",
-          applicants: [],
-          approvedApplicants: []
-        },
-        {
-          id: "mar06-flore-u10",
-          title: "U10–U12 Minikler Bölge Müsabakası",
-          date: "06–07 Mart 2027",
-          city: "Eskişehir",
-          weapons: "Flöre",
-          applicants: [],
-          approvedApplicants: []
-        }
-      ]
-    };
-
-    let state = loadState();
-    let selectedCellKey = null;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function getCurrentUser() {
-      return state.users.find(u => u.email === state.currentUserEmail) || null;
-    }
-
-    function toggleIdentityInput(checkboxId, tcGroupId, passportGroupId) {
-      const checked = document.getElementById(checkboxId).checked;
-      document.getElementById(tcGroupId).style.display = checked ? "flex" : "none";
-      document.getElementById(passportGroupId).style.display = checked ? "none" : "flex";
-    }
-
-    /* AUTH */
-    function toggleAuthForm(mode) {
-      document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("btnShowLogin").classList.toggle("active", mode === "login");
-      document.getElementById("btnShowRegister").classList.toggle("active", mode === "register");
-    }
-
-    function handleLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPassword").value;
-      const user = state.users.find(u => u.email.toLowerCase() === email && u.password === pass);
-      if (!user) {
-        showToast("E-posta veya şifre hatalı.");
-        return;
-      }
-      state.currentUserEmail = user.email;
-      saveState();
-      renderApp();
-    }
-
-    function quickLogin(email) {
-      state.currentUserEmail = email;
-      saveState();
-      renderApp();
-    }
-
-    function handleRegister(e) {
-      e.preventDefault();
-      const email = document.getElementById("regEmail").value.trim().toLowerCase();
-      if (state.users.some(u => u.email.toLowerCase() === email)) {
-        showToast("Bu e-posta adresi zaten kayıtlı.");
-        return;
-      }
-      const isCitizen = document.getElementById("regIsCitizen").checked;
-      const newUser = {
-        email,
-        password: document.getElementById("regPassword").value,
-        name: document.getElementById("regName").value.trim(),
-        role: "user",
-        approved: false,
-        visaActive: false,
-        isCitizen,
-        tc: isCitizen ? document.getElementById("regTc").value.trim() : "",
-        passport: !isCitizen ? document.getElementById("regPassport").value.trim() : "",
-        region: document.getElementById("regRegion").value,
-        city: document.getElementById("regRegion").value,
-        district: "",
-        license: document.getElementById("regLicense").value.trim(),
-        phone: "",
-        bank: "",
-        iban: "",
-        address: "",
-        kvkkApproved: false,
-        height: "",
-        weight: "",
-        blood: "",
-        permissions: { canApproveDocs: false, canManageMatches: false, canAssignReferees: false }
-      };
-      state.users.push(newUser);
-      state.currentUserEmail = newUser.email;
-      saveState();
-      showToast("Kaydınız oluşturuldu ve MHK onayına gönderildi.");
-      renderApp();
-    }
-
-    function logout() {
-      state.currentUserEmail = null;
-      saveState();
-      renderApp();
-    }
-
-    /* RENDER */
-    function renderApp() {
-      const user = getCurrentUser();
-      const authView = document.getElementById("authView");
-      const portalApp = document.getElementById("portalApp");
-
-      if (!user) {
-        authView.style.display = "block";
-        portalApp.style.display = "none";
-        return;
-      }
-
-      authView.style.display = "none";
-      portalApp.style.display = "block";
-
-      document.getElementById("currentUserName").textContent = user.name;
-      const badge = document.getElementById("currentUserRoleBadge");
-      if (user.role === "master") {
-        badge.textContent = "Master Hesap (TEF)";
-        badge.className = "role-badge role-master";
-      } else if (user.role === "mhk") {
-        badge.textContent = "MHK Yetkilisi";
-        badge.className = "role-badge role-mhk";
-      } else {
-        badge.textContent = user.approved ? (user.license || "Hakem") : "Onay Bekleyen Hakem";
-        badge.className = "role-badge role-user";
-      }
-
-      document.getElementById("pendingAccountBanner").style.display =
-        (user.role === "user" && !user.approved) ? "block" : "none";
-
-      renderNavTabs(user);
-      renderMatches();
-      renderUserDocuments(user);
-      populateProfileForm(user);
-
-      if (user.role === "mhk" || user.role === "master" || user.permissions?.canApproveDocs) {
-        renderMhkPanel();
-      }
-      if (user.role === "master") {
-        renderMasterPanel();
-      }
-    }
-
-    function renderNavTabs(user) {
-      const nav = document.getElementById("mainNavTabs");
-      const tabs = [
-        { id: "musabakalar", label: "Müsabaka Listesi" },
-        { id: "evraklar", label: "Vize & Evraklar" },
-        { id: "profil", label: "Profilim" },
-        { id: "kayitlar", label: "Kayıtlar" }
-      ];
-
-      if (user.role === "mhk" || user.role === "master" || user.permissions?.canApproveDocs) {
-        tabs.push({ id: "mhk-panel", label: "⚖️ MHK Onay Merkezi" });
-      }
-      if (user.role === "master") {
-        tabs.push({ id: "master-panel", label: "👑 Master Yetki Yönetimi" });
-      }
-
-      let html = tabs.map((t, i) =>
-        `<button class="tab-btn ${i === 0 ? "active" : ""}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
-      ).join("");
-      html += `<button class="tab-btn logout-btn" onclick="logout()">Çıkış</button>`;
-      nav.innerHTML = html;
-
-      switchTab(tabs[0].id);
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tabId);
-      });
-      const panel = document.getElementById("tab-" + tabId);
-      if (panel) panel.classList.add("active");
-    }
-
-    /* MÜSABAKALAR & MATRİS */
-    function renderMatches() {
-      const user = getCurrentUser();
-      const container = document.getElementById("matchCardsContainer");
-      container.innerHTML = state.matches.map(m => {
-        const applied = m.applicants.includes(user.email);
-        const approved = (m.approvedApplicants || []).includes(user.email);
-        return `
-          <div class="match-card">
-            <div>
-              <div class="match-title">${m.title} ${approved ? '<span class="status-pill st-ok">Görev Onaylandı</span>' : ""}</div>
-              <div class="match-meta">
-                <span>📅 ${m.date}</span>
-                <span>📍 ${m.city}</span>
-                <span class="tag">${m.weapons}</span>
-              </div>
-            </div>
-            <button class="btn-blue ${applied ? "applied" : ""}" onclick="toggleMatchApply('${m.id}')">
-              ${applied ? "Başvuruldu ✓" : "Başvur"}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function toggleMatchApply(matchId) {
-      const user = getCurrentUser();
-      if (user.role === "user" && !user.approved) {
-        showToast("Hesabınız MHK tarafından onaylanmadan başvuru yapamazsınız.");
-        return;
-      }
-      const match = state.matches.find(m => m.id === matchId);
-      if (!match) return;
-      const idx = match.applicants.indexOf(user.email);
-      if (idx > -1) {
-        match.applicants.splice(idx, 1);
-        match.approvedApplicants = (match.approvedApplicants || []).filter(e => e !== user.email);
-        showToast(`"${match.title}" başvurunuz geri çekildi.`);
-      } else {
-        match.applicants.push(user.email);
-        showToast(`"${match.title}" için görev başvurunuz alındı.`);
-      }
-      saveState();
-      renderMatches();
-      if (document.getElementById("tab-takvim-matris").classList.contains("active")) {
-        buildSeasonMatrix();
-      }
-      if (user.role !== "user") renderMhkPanel();
-    }
-
-    const WEAPONS = [
-      { key: "Epe", label: "Epe", headerClass: "th-epe" },
-      { key: "Flöre", label: "Flöre", headerClass: "th-flore" },
-      { key: "Kılıç", label: "Kılıç", headerClass: "th-kilic" }
-    ];
-    const AGE_GROUPS = ["U10", "U12", "U14", "Yıldız", "Genç", "Büyük"];
-    const WEEKENDS = [
-      "09–10 Oca 2027", "16–17 Oca 2027", "23–24 Oca 2027",
-      "06–07 Şub 2027", "20–21 Şub 2027", "06–07 Mar 2027", "20–21 Mar 2027"
-    ];
-    const MATRIX_EVENTS = {
-      "16–17 Oca 2027|Epe|U14": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-      "16–17 Oca 2027|Flöre|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-      "16–17 Oca 2027|Kılıç|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-      "06–07 Şub 2027|Epe|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK" },
-      "06–07 Şub 2027|Kılıç|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK" },
-      "20–21 Şub 2027|Epe|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-      "20–21 Şub 2027|Flöre|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-      "20–21 Şub 2027|Kılıç|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-      "06–07 Mar 2027|Flöre|U10": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK" },
-      "06–07 Mar 2027|Flöre|U12": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK" }
-    };
-
-    function openSeasonMatrix() {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById("tab-takvim-matris").classList.add("active");
-      buildSeasonMatrix();
-    }
-
-    function buildSeasonMatrix() {
-      const user = getCurrentUser();
-      const table = document.getElementById("seasonMatrixTable");
-      let html = `<thead><tr><th rowspan="2" class="th-corner">Hafta Sonu</th>`;
-      WEAPONS.forEach((w, idx) => {
-        html += `<th colspan="${AGE_GROUPS.length}" class="${w.headerClass} ${idx > 0 ? "weapon-divider-left" : ""}">${w.label}</th>`;
-      });
-      html += `</tr><tr>`;
-      WEAPONS.forEach((w, wIdx) => {
-        AGE_GROUPS.forEach((age, aIdx) => {
-          html += `<th class="${wIdx > 0 && aIdx === 0 ? "weapon-divider-left" : ""}">${age}</th>`;
-        });
-      });
-      html += `</tr></thead><tbody>`;
-
-      WEEKENDS.forEach(weekend => {
-        html += `<tr><td class="td-weekend">${weekend}</td>`;
-        WEAPONS.forEach((w, wIdx) => {
-          AGE_GROUPS.forEach((age, aIdx) => {
-            const div = wIdx > 0 && aIdx === 0 ? "weapon-divider-left" : "";
-            const key = `${weekend}|${w.key}|${age}`;
-            const ev = MATRIX_EVENTS[key];
-            if (ev) {
-              const matchObj = state.matches.find(m => m.id === ev.id);
-              const isApplied = matchObj && matchObj.applicants.includes(user.email);
-              html += `<td class="cell-event ${isApplied ? "applied-cell" : ""} ${selectedCellKey === key ? "selected-cell" : ""} ${div}" onclick="selectMatrixCell('${key}')">${ev.code}</td>`;
-            } else {
-              html += `<td class="cell-empty ${div}">—</td>`;
-            }
-          });
-        });
-        html += `</tr>`;
-      });
-      html += `</tbody>`;
-      table.innerHTML = html;
-
-      const btn = document.getElementById("matrixApplyBtn");
-      if (selectedCellKey && MATRIX_EVENTS[selectedCellKey]) {
-        const [weekend, weapon, age] = selectedCellKey.split("|");
-        const ev = MATRIX_EVENTS[selectedCellKey];
-        const matchObj = state.matches.find(m => m.id === ev.id);
-        const applied = matchObj && matchObj.applicants.includes(user.email);
-        document.getElementById("selectedEventTitle").textContent = `${ev.name} (${weapon} • ${age})`;
-        document.getElementById("selectedEventMeta").textContent = `📅 ${weekend} | 📍 ${ev.city}`;
-        btn.style.display = "inline-block";
-        btn.className = applied ? "btn-blue applied" : "btn-blue";
-        btn.textContent = applied ? "Başvuruldu ✓" : "Başvur";
-        btn.onclick = () => toggleMatchApply(ev.id);
-      } else {
-        btn.style.display = "none";
-      }
-    }
-
-    function selectMatrixCell(key) {
-      selectedCellKey = key;
-      buildSeasonMatrix();
-    }
-
-    /* VİZE & EVRAKLAR */
-    function uploadDocument(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      const fileInput = document.getElementById("docFileInput");
-      if (!fileInput.files.length) return;
-      const newDoc = {
-        id: "doc-" + Date.now(),
-        userEmail: user.email,
-        userName: user.name,
-        type: document.getElementById("docTypeInput").value,
-        fileName: fileInput.files[0].name,
-        date: new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" }),
-        status: "İnceleniyor",
-        note: "MHK incelemesi bekleniyor."
-      };
-      state.documents.unshift(newDoc);
-      saveState();
-      fileInput.value = "";
-      renderUserDocuments(user);
-      showToast("Belgeniz gönderildi ve MHK ekranına iletildi.");
-    }
-
-    function renderUserDocuments(user) {
-      document.getElementById("userLicenseDisplay").textContent = user.license || "Belirtilmemiş";
-      const visaEl = document.getElementById("userVisaStatusDisplay");
-      if (user.visaActive) {
-        visaEl.textContent = "VİZELİ";
-        visaEl.className = "visa-status-active";
-      } else {
-        visaEl.textContent = "VİZESİZ";
-        visaEl.className = "visa-status-inactive";
-      }
-
-      const tbody = document.getElementById("userDocsTableBody");
-      const myDocs = state.documents.filter(d => d.userEmail === user.email);
-      if (!myDocs.length) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Henüz gönderilmiş belgeniz bulunmuyor.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = myDocs.map(d => {
-        const cls = d.status === "Onaylandı" ? "st-ok" : (d.status === "Reddedildi" ? "st-reject" : "st-wait");
-        return `
-          <tr>
-            <td><strong>${d.type}</strong></td>
-            <td>${d.fileName}</td>
-            <td>${d.date}</td>
-            <td><span class="status-pill ${cls}">${d.status}</span></td>
-            <td style="color:var(--muted);">${d.note || "-"}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    /* PROFİLİM */
-    function populateProfileForm(user) {
-      document.getElementById("profName").value = user.name || "";
-      document.getElementById("profLicense").value = user.license || "";
-      document.getElementById("profRegion").value = user.region || "";
-      document.getElementById("profPhone").value = user.phone || "";
-
-      const isCitizen = user.isCitizen !== false;
-      document.getElementById("profIsCitizen").checked = isCitizen;
-      toggleIdentityInput("profIsCitizen", "profTcGroup", "profPassportGroup");
-      document.getElementById("profTc").value = user.tc || "";
-      document.getElementById("profPassport").value = user.passport || "";
-
-      document.getElementById("profCity").value = user.city || user.region || "";
-      document.getElementById("profDistrict").value = user.district || "";
-      document.getElementById("profAddress").value = user.address || "";
-
-      document.getElementById("profBank").value = user.bank || "";
-      document.getElementById("profIban").value = user.iban || "";
-
-      document.getElementById("profKvkkApproved").checked = Boolean(user.kvkkApproved);
-
-      document.getElementById("profHeight").value = user.height || "";
-      document.getElementById("profWeight").value = user.weight || "";
-      document.getElementById("profBlood").value = user.blood || "";
-    }
-
-    function saveProfile(e) {
-      e.preventDefault();
-      const user = getCurrentUser();
-      const isCitizen = document.getElementById("profIsCitizen").checked;
-      user.name = document.getElementById("profName").value.trim();
-      user.license = document.getElementById("profLicense").value.trim();
-      user.region = document.getElementById("profRegion").value.trim();
-      user.phone = document.getElementById("profPhone").value.trim();
-      user.isCitizen = isCitizen;
-      user.tc = isCitizen ? document.getElementById("profTc").value.trim() : "";
-      user.passport = !isCitizen ? document.getElementById("profPassport").value.trim() : "";
-
-      user.city = document.getElementById("profCity").value.trim();
-      user.district = document.getElementById("profDistrict").value.trim();
-      user.address = document.getElementById("profAddress").value.trim();
-
-      user.bank = document.getElementById("profBank").value;
-      user.iban = document.getElementById("profIban").value.trim();
-
-      user.kvkkApproved = document.getElementById("profKvkkApproved").checked;
-
-      user.height = document.getElementById("profHeight").value.trim();
-      user.weight = document.getElementById("profWeight").value.trim();
-      user.blood = document.getElementById("profBlood").value;
-
-      saveState();
-      document.getElementById("currentUserName").textContent = user.name;
-      renderUserDocuments(user);
-      showToast("Tüm profil bilgileriniz kaydedildi.");
-    }
-
-    /* MHK & MASTER PANELİ */
-    function renderMhkPanel() {
-      // 1. Müsabaka Görev Başvuruları (Maç Maç Açılır Kapanır)
-      const matchAccContainer = document.getElementById("mhkMatchAccordions");
-      matchAccContainer.innerHTML = state.matches.map(m => {
-        const approvedList = m.approvedApplicants || [];
-        const rowsHtml = m.applicants.length
-          ? m.applicants.map(email => {
-              const u = state.users.find(x => x.email === email);
-              const name = u ? u.name : email;
-              const deg = u ? (u.license || "Hakem") : "";
-              const reg = u ? (u.region || "") : "";
-              const isApproved = approvedList.includes(email);
-              return `
-                <div class="applicant-row">
-                  <div>
-                    <strong>${name}</strong>
-                    <span style="color:var(--muted); margin-left:8px;">${deg} • ${reg}</span>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    ${isApproved
-                      ? '<span class="status-pill st-ok">Onaylandı ✓</span>'
-                      : `<button type="button" class="btn-green" onclick="approveMatchApplication('${m.id}', '${email}')">Onay</button>`}
-                  </div>
-                </div>
-              `;
-            }).join("")
-          : `<div style="font-size:13px; color:var(--muted); padding:6px 0;">Bu müsabakaya henüz başvuru yapılmadı.</div>`;
-
-        return `
-          <details class="accordion-group">
-            <summary>
-              <div>
-                <span>${m.title}</span>
-                <span style="font-size:12.5px; color:var(--muted); font-weight:500; margin-left:8px;">(${m.date} • ${m.city})</span>
-              </div>
-              <span class="stats-pill">${m.applicants.length} Başvuru</span>
-            </summary>
-            <div class="accordion-body">${rowsHtml}</div>
-          </details>
-        `;
-      }).join("");
-
-      // 2. Vize ve Belge Kontrolü (Kişi Kişi Gruplu, TC Yerine Hakemlik Derecesi)
-      const personDocContainer = document.getElementById("mhkPersonDocAccordions");
-      const groupedByUser = {};
-      state.documents.forEach(d => {
-        if (!groupedByUser[d.userEmail]) groupedByUser[d.userEmail] = [];
-        groupedByUser[d.userEmail].push(d);
-      });
-
-      const docUserEmails = Object.keys(groupedByUser);
-      personDocContainer.innerHTML = docUserEmails.length
-        ? docUserEmails.map(email => {
-            const u = state.users.find(x => x.email === email) || { name: email, license: "Hakem", visaActive: false };
-            const docs = groupedByUser[email];
-            const visaBadge = u.visaActive
-              ? '<span class="visa-status-active" style="font-size:12px;">VİZELİ</span>'
-              : '<span class="visa-status-inactive" style="font-size:12px;">VİZESİZ</span>';
-
-            const docRows = docs.map(d => {
-              const cls = d.status === "Onaylandı" ? "st-ok" : (d.status === "Reddedildi" ? "st-reject" : "st-wait");
-              return `
-                <div class="applicant-row">
-                  <div>
-                    <strong>${d.type}</strong> — <span>${d.fileName}</span>
-                    <span style="font-size:12px; color:var(--muted); margin-left:6px;">(${d.date})</span>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <span class="status-pill ${cls}">${d.status}</span>
-                    <button type="button" class="btn-green" onclick="reviewDocument('${d.id}', 'Onaylandı')">Onayla</button>
-                    <button type="button" class="btn-red" onclick="reviewDocument('${d.id}', 'Reddedildi')">Reddet</button>
-                  </div>
-                </div>
-              `;
-            }).join("");
-
-            return `
-              <details class="accordion-group">
-                <summary>
-                  <div>
-                    <strong>${u.name}</strong>
-                    <span style="font-size:12.5px; color:var(--muted); font-weight:500; margin-left:8px;">
-                      Hakemlik Derecesi: <strong>${u.license || "-"}</strong>
-                    </span>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px;">
-                    ${visaBadge}
-                    <span class="stats-pill">${docs.length} Belge</span>
-                  </div>
-                </summary>
-                <div class="accordion-body">${docRows}</div>
-              </details>
-            `;
-          }).join("")
-        : `<p class="portal-subtitle">Henüz incelenecek belge bulunmuyor.</p>`;
-
-      // 3. Yeni Hakem Kayıt Onayları
-      const userBody = document.getElementById("mhkUserApprovalBody");
-      const referees = state.users.filter(u => u.role === "user");
-      userBody.innerHTML = referees.map(u => `
-        <tr>
-          <td><strong>${u.name}</strong></td>
-          <td><strong>${u.license || "-"}</strong> • ${u.region || "-"}</td>
-          <td>${u.email}</td>
-          <td><span class="status-pill ${u.approved ? "st-ok" : "st-wait"}">${u.approved ? "Onaylı" : "Onay Bekliyor"}</span></td>
-          <td>
-            ${!u.approved
-              ? `<button class="btn-green" onclick="setUserApproval('${u.email}', true)">Onayla</button>`
-              : `<button class="btn-ghost" onclick="setUserApproval('${u.email}', false)">Askıya Al</button>`}
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    function approveMatchApplication(matchId, userEmail) {
-      const m = state.matches.find(x => x.id === matchId);
-      const u = state.users.find(x => x.email === userEmail);
-      if (!m) return;
-      m.approvedApplicants = m.approvedApplicants || [];
-      if (!m.approvedApplicants.includes(userEmail)) {
-        m.approvedApplicants.push(userEmail);
-      }
-      saveState();
-      renderMhkPanel();
-      renderMatches();
-      showToast(`${u ? u.name : userEmail} başvurusu "${m.title}" için onaylandı.`);
-    }
-
-    function setUserApproval(email, approved) {
-      const target = state.users.find(u => u.email === email);
-      if (target) {
-        target.approved = approved;
-        saveState();
-        renderMhkPanel();
-        if (document.getElementById("masterUsersBody")) renderMasterPanel();
-        showToast(`${target.name} hesabı ${approved ? "onaylandı" : "askıya alındı"}.`);
-      }
-    }
-
-    function reviewDocument(docId, newStatus) {
-      const doc = state.documents.find(d => d.id === docId);
-      if (!doc) return;
-      doc.status = newStatus;
-      doc.note = newStatus === "Onaylandı"
-        ? "MHK tarafından onaylandı."
-        : "Belge okunaksız veya eksik, lütfen yeniden yükleyin.";
-
-      if (newStatus === "Onaylandı" && doc.type.toLowerCase().includes("vize")) {
-        const owner = state.users.find(u => u.email === doc.userEmail);
-        if (owner) owner.visaActive = true;
-      }
-
-      saveState();
-      renderMhkPanel();
-      const currentUser = getCurrentUser();
-      if (currentUser && currentUser.email === doc.userEmail) {
-        renderUserDocuments(currentUser);
-      }
-      showToast(`"${doc.type}" belgesi ${newStatus.toLowerCase()}.`);
-    }
-
-    /* GÜNCEL HAKEM LİSTESİ (PDF) */
-    function openRefereeListModal() {
-      const tbody = document.getElementById("refereeListModalBody");
-      const listUsers = state.users.filter(u => u.role === "user");
-      tbody.innerHTML = listUsers.map(u => {
-        const visaText = u.visaActive
-          ? '<span class="visa-status-active">VİZELİ</span>'
-          : '<span class="visa-status-inactive">VİZESİZ</span>';
-        return `
-          <tr>
-            <td><strong>${u.name}</strong></td>
-            <td>${u.license || "-"}</td>
-            <td>${u.region || "-"}</td>
-            <td>${visaText}</td>
-          </tr>
-        `;
-      }).join("");
-      document.getElementById("refereeListModal").classList.add("open");
-    }
-
-    function closeRefereeListModal() {
-      document.getElementById("refereeListModal").classList.remove("open");
-    }
-
-    /* MASTER PANEL */
-    function renderMasterPanel() {
-      const tbody = document.getElementById("masterUsersBody");
-      tbody.innerHTML = state.users.map(u => {
-        const isSelfMaster = u.email === "master@eskrim.org.tr";
-        return `
-          <tr>
-            <td><strong>${u.name}</strong><br><span style="font-size:12px; color:var(--muted);">${u.email}</span></td>
-            <td>${u.license || "-"}</td>
-            <td>
-              <select ${isSelfMaster ? "disabled" : ""} onchange="changeUserRole('${u.email}', this.value)">
-                <option value="user" ${u.role === "user" ? "selected" : ""}>Düz Kullanıcı (Hakem)</option>
-                <option value="mhk" ${u.role === "mhk" ? "selected" : ""}>MHK Yetkilisi</option>
-                <option value="master" ${u.role === "master" ? "selected" : ""}>Master Yetkili</option>
-              </select>
-            </td>
-            <td>
-              <label class="perm-check">
-                <input type="checkbox" ${u.permissions?.canApproveDocs ? "checked" : ""} ${isSelfMaster ? "disabled" : ""}
-                  onchange="togglePermission('${u.email}', 'canApproveDocs', this.checked)" /> Evrak Onayı
-              </label>
-              <label class="perm-check">
-                <input type="checkbox" ${u.permissions?.canManageMatches ? "checked" : ""} ${isSelfMaster ? "disabled" : ""}
-                  onchange="togglePermission('${u.email}', 'canManageMatches', this.checked)" /> Müsabaka Açma
-              </label>
-              <label class="perm-check">
-                <input type="checkbox" ${u.permissions?.canAssignReferees ? "checked" : ""} ${isSelfMaster ? "disabled" : ""}
-                  onchange="togglePermission('${u.email}', 'canAssignReferees', this.checked)" /> Görev Atama
-              </label>
-            </td>
-            <td>
-              <span class="status-pill ${u.approved ? "st-ok" : "st-wait"}">${u.approved ? "Aktif" : "Onay Bekliyor"}</span>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function changeUserRole(email, newRole) {
-      const u = state.users.find(x => x.email === email);
-      if (!u) return;
-      u.role = newRole;
-      if (newRole === "mhk" || newRole === "master") {
-        u.approved = true;
-        u.permissions = { canApproveDocs: true, canManageMatches: true, canAssignReferees: true };
-      }
-      saveState();
-      renderMasterPanel();
-      showToast(`${u.name} rolü "${newRole.toUpperCase()}" olarak güncellendi.`);
-    }
-
-    function togglePermission(email, permKey, val) {
-      const u = state.users.find(x => x.email === email);
-      if (!u) return;
-      u.permissions = u.permissions || {};
-      u.permissions[permKey] = val;
-      saveState();
-      showToast(`${u.name} için yetki güncellendi.`);
-    }
-
-    function masterAddMatch(e) {
-      e.preventDefault();
-      const newMatch = {
-        id: "match-" + Date.now(),
-        title: document.getElementById("newMatchTitle").value.trim(),
-        date: document.getElementById("newMatchDate").value.trim(),
-        city: document.getElementById("newMatchCity").value.trim(),
-        weapons: document.getElementById("newMatchWeapons").value.trim(),
-        applicants: [],
-        approvedApplicants: []
-      };
-      state.matches.unshift(newMatch);
-      saveState();
-      e.target.reset();
-      renderMatches();
-      renderMhkPanel();
-      showToast(`"${newMatch.title}" takvime eklendi ve başvuruya açıldı.`);
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => { t.style.display = "none"; }, 3000);
-    }
-
-    renderApp();
-  </script>
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui-referee.js"></script>
+  <script src="js/ui-admin.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
