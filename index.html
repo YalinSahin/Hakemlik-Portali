@@ -265,7 +265,7 @@
     <section id="tab-profil" class="tab-panel">
       <div class="section-header">
         <h2>Profilim</h2>
-        <span class="portal-subtitle">Bilgileriniz alt başlıklara göre ayrılmıştır</span>
+        <span class="portal-subtitle">Ek Bilgiler dışındaki tüm alanlar zorunludur</span>
       </div>
 
       <form onsubmit="saveProfile(event)">
@@ -291,18 +291,18 @@
             </div>
             <div class="form-group">
               <label>Doğum Tarihi</label>
-              <input type="date" id="profBirthDate" />
+              <input type="date" id="profBirthDate" required />
             </div>
             <div class="form-group">
               <label>Cinsiyet</label>
-              <select id="profGender">
+              <select id="profGender" required>
                 <option value="Erkek">Erkek</option>
                 <option value="Kadın">Kadın</option>
               </select>
             </div>
             <div class="form-group">
               <label>Eğitim Durumu</label>
-              <select id="profEducation">
+              <select id="profEducation" required>
                 <option value="Lise">Lise</option>
                 <option value="Ön Lisans">Ön Lisans</option>
                 <option value="Lisans">Lisans</option>
@@ -312,11 +312,11 @@
             </div>
             <div class="form-group">
               <label>Telefon Numarası</label>
-              <input type="tel" id="profPhone" />
+              <input type="tel" id="profPhone" required />
             </div>
             <div class="form-group">
               <label>E-Posta</label>
-              <input type="email" id="profEmail" />
+              <input type="email" id="profEmail" required />
             </div>
             <div class="form-group full" style="margin-top:4px;">
               <label class="checkbox-inline">
@@ -326,7 +326,7 @@
             </div>
             <div class="form-group" id="profTcGroup">
               <label>T.C. Kimlik Numarası (Kullanıcı Adı)</label>
-              <input type="text" id="profTc" maxlength="11" />
+              <input type="text" id="profTc" maxlength="11" required />
             </div>
             <div class="form-group" id="profPassportGroup" style="display:none;">
               <label>Pasaport Numarası (Kullanıcı Adı)</label>
@@ -406,23 +406,23 @@
           <div class="form-grid">
             <div class="form-group">
               <label>İl (Şehir)</label>
-              <select id="profCity" class="city-select"></select>
+              <select id="profCity" class="city-select" required></select>
             </div>
             <div class="form-group">
               <label>İlçe</label>
-              <input type="text" id="profDistrict" placeholder="Örn: Çankaya" />
+              <input type="text" id="profDistrict" placeholder="Örn: Çankaya" required />
             </div>
             <div class="form-group">
               <label>Mahalle / Semt</label>
-              <input type="text" id="profNeighborhood" placeholder="Mahalle" />
+              <input type="text" id="profNeighborhood" placeholder="Mahalle" required />
             </div>
             <div class="form-group">
               <label>Cadde / Sokak</label>
-              <input type="text" id="profStreet" placeholder="Cadde / Sokak" />
+              <input type="text" id="profStreet" placeholder="Cadde / Sokak" required />
             </div>
             <div class="form-group full">
               <label>Bina / Kapı No</label>
-              <input type="text" id="profBuilding" placeholder="Bina ve daire numarası" />
+              <input type="text" id="profBuilding" placeholder="Bina ve daire numarası" required />
             </div>
           </div>
         </div>
@@ -432,7 +432,7 @@
           <div class="form-grid">
             <div class="form-group">
               <label>Banka Adı</label>
-              <select id="profBank">
+              <select id="profBank" required>
                 <option value="">Banka seçiniz...</option>
                 <option>T.C. Ziraat Bankası</option>
                 <option>Türkiye Vakıflar Bankası (VakıfBank)</option>
@@ -448,7 +448,7 @@
             </div>
             <div class="form-group">
               <label>IBAN Numarası</label>
-              <input type="text" id="profIban" placeholder="TR00 0000 0000 0000 0000 0000 00" />
+              <input type="text" id="profIban" placeholder="TR00 0000 0000 0000 0000 0000 00" required />
             </div>
           </div>
         </div>
@@ -462,13 +462,13 @@
             </a> bağlantısını inceleyebilirsiniz.
           </p>
           <label class="checkbox-inline">
-            <input type="checkbox" id="profKvkkApproved" />
+            <input type="checkbox" id="profKvkkApproved" required />
             KVKK Aydınlatma Metni'ni okudum, kişisel verilerimin federasyon süreçlerinde işlenmesini onaylıyorum.
           </label>
         </div>
 
         <div class="card-box">
-          <h3 class="sub-section-title">Ek Bilgiler</h3>
+          <h3 class="sub-section-title">Ek Bilgiler (İsteğe Bağlı)</h3>
           <div class="form-grid">
             <div class="form-group">
               <label>Boy (cm)</label>
@@ -806,6 +806,36 @@
             </tr>
           </thead>
           <tbody id="refereeListModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAÇ BAZLI ONAYLANMIŞ HAKEM LİSTESİ (PDF ÇIKTILI) MODALI -->
+  <div class="modal-backdrop" id="matchApprovedRefereesModal" onclick="if(event.target===this) closeMatchApprovedRefereesModal()">
+    <div class="modal-card" id="printableMatchApprovedReferees">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
+        <div>
+          <h2 id="matchPdfTitle" style="font-size:18px; font-weight:700;">Onaylanmış Hakem Listesi</h2>
+          <p id="matchPdfMeta" class="portal-subtitle"></p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button type="button" class="btn-blue" onclick="window.print()">📄 PDF Al / Yazdır</button>
+          <button type="button" class="btn-ghost" onclick="closeMatchApprovedRefereesModal()">Kapat</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>İsim Soyisim</th>
+              <th>Hakemlik Derecesi</th>
+              <th>Bölgesi</th>
+              <th>Vize Durumu</th>
+            </tr>
+          </thead>
+          <tbody id="matchApprovedRefereesBody"></tbody>
         </table>
       </div>
     </div>
