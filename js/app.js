@@ -41,6 +41,7 @@ function renderNavTabs(user) {
     ${commonHtml}
     <span class="nav-divider" aria-hidden="true">|</span>
     ${otherHtml}
+    <button class="tab-btn password-btn" style="margin-left:auto;" onclick="openChangePasswordModal()">Şifremi Değiştir</button>
     <button class="tab-btn logout-btn" onclick="logout()">Çıkış</button>
   `;
 
@@ -69,6 +70,7 @@ function renderApp() {
   if (!user) {
     authView.style.display = "block";
     portalApp.style.display = "none";
+    syncRegDutyFields();
     return;
   }
 
@@ -107,3 +109,4 @@ function renderApp() {
 
 populateCityDropdowns();
 renderApp();
+syncRegDutyFields();
