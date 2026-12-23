@@ -721,13 +721,10 @@
             <label>Seminer Adı</label>
             <input type="text" id="newSeminarTitle" placeholder="Örn: Ulusal Kural ve Video Hakemliği Semineri" required />
           </div>
-          <div class="form-group">
-            <label>Tarih (Takvim veya Elle)</label>
-            <div class="date-hybrid-group">
-              <input type="text" id="newSeminarDate" placeholder="Örn: 18.01.2027 veya 18 Ocak 2027 • 19:00" required />
-              <input type="date" aria-label="Seminer tarihi seç" onchange="syncDateFromPicker(this, 'newSeminarDate')" />
-            </div>
-          </div>
+      <div class="form-group">
+        <label>Tarih</label>
+        <input type="date" id="newSeminarDate" required />
+      </div>
           <div class="form-group">
             <label>Şehir</label>
             <select id="newSeminarCity" class="city-select" required></select>
@@ -822,13 +819,10 @@
             <label>Müsabaka Adı</label>
             <input type="text" id="newMatchTitle" placeholder="Örn: Yıldızlar Türkiye Kupası" required />
           </div>
-          <div class="form-group">
-            <label>Tarih (Takvim veya Elle)</label>
-            <div class="date-hybrid-group">
-              <input type="text" id="newMatchDate" placeholder="Örn: 10.04.2027 veya 10–11 Nisan 2027" required />
-              <input type="date" aria-label="Müsabaka tarihi seç" onchange="syncDateFromPicker(this, 'newMatchDate')" />
-            </div>
-          </div>
+        <div class="form-group">
+          <label>Tarih</label>
+          <input type="date" id="newMatchDate" required />
+        </div>
           <div class="form-group">
             <label>Şehir</label>
             <select id="newMatchCity" class="city-select" required></select>
