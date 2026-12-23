@@ -151,8 +151,9 @@ function saveState() {
 }
 
 function getCurrentUser() {
-  if (!state.currentUser) return null;
-  return (state.users || []).find(u => u.username === state.currentUser) || null;
+  const activeKey = state.currentUsername || state.currentUser;
+  if (!activeKey) return null;
+  return (state.users || []).find(u => u.username === activeKey) || null;
 }
 
 let toastTimer = null;
