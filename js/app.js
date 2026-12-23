@@ -70,6 +70,27 @@ function syncRegDutyFields() {
   if (coachDegEl) { coachDegEl.disabled = !coachChecked; coachDegEl.required = coachChecked; }
 }
 
+function activateSession(foundUser, toastMessage) {
+  const isMaster = foundUser.role === "master" || foundUser.username === "10000000000";
+
+  state.currentUsername = foundUser.username;
+  state.currentUser = foundUser.username;
+  window.activePortalTab = isMaster ? "master-panel" : "profil";
+  saveState();
+
+  try {
+    renderApp();
+    showToast(toastMessage);
+  } catch (err) {
+    console.error("renderApp hatası:", err);
+    const authView = document.getElementById("authView");
+    const portalApp = document.getElementById("portalApp");
+    if (authView) authView.style.display = "none";
+    if (portalApp) portalApp.style.display = "block";
+    showToast("Giriş yapıldı; bazı panellerde hata var (Console'a bakın).");
+  }
+}
+
 function handleLogin(e) {
   e.preventDefault();
   const username = (document.getElementById("loginUsername")?.value || "").trim();
@@ -84,11 +105,7 @@ function handleLogin(e) {
     return;
   }
 
-  state.currentUser = found.username;
-  window.activePortalTab = "profil";
-  saveState();
-  renderApp();
-  showToast(`Hoş geldiniz, ${found.name}.`);
+  activateSession(found, `Hoş geldiniz, ${found.name}.`);
 }
 
 function quickLogin(username) {
@@ -97,11 +114,8 @@ function quickLogin(username) {
     showToast("Demo kullanıcı bulunamadı.");
     return;
   }
-  state.currentUser = found.username;
-  window.activePortalTab = "profil";
-  saveState();
-  renderApp();
-  showToast(`${found.name} olarak giriş yapıldı.`);
+
+  activateSession(found, `${found.name} olarak giriş yapıldı.`);
 }
 
 function handleRegister(e) {
