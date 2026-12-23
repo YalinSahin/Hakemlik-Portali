@@ -4,7 +4,9 @@ let selectedCellKey = null;
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+    const parsed = raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+    parsed.seminars = parsed.seminars || structuredClone(DEFAULT_STATE.seminars);
+    return parsed;
   } catch {
     return structuredClone(DEFAULT_STATE);
   }
