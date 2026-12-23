@@ -269,7 +269,76 @@
       </div>
 
       <form onsubmit="saveProfile(event)">
-                 <img src="tef-logo.png" alt="TEF Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+        <div class="card-box">
+          <h3 class="sub-section-title">Kişisel Bilgiler</h3>
+
+          <div class="personal-info-layout">
+            <div class="profile-photo-side">
+              <div class="profile-avatar-preview" id="profPhotoPreview">Resim Yok</div>
+              <label for="profPhotoInput" class="btn-ghost" style="text-align:center; cursor:pointer;">
+                Fotoğraf Seç
+              </label>
+              <input type="file" id="profPhotoInput" accept="image/*" onchange="handleProfilePhotoChange(event)" style="display:none;" />
+            </div>
+
+            <div class="personal-fields-grid">
+              <div class="form-group">
+                <label>Ad</label>
+                <input type="text" id="profFirstName" required />
+              </div>
+              <div class="form-group">
+                <label>Soyad</label>
+                <input type="text" id="profLastName" required />
+              </div>
+              <div class="form-group">
+                <label>Doğum Tarihi</label>
+                <input type="date" id="profBirthDate" required />
+              </div>
+
+              <div class="form-group">
+                <label>Cinsiyet</label>
+                <select id="profGender" required>
+                  <option value="Erkek">Erkek</option>
+                  <option value="Kadın">Kadın</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Eğitim Durumu</label>
+                <select id="profEducation" required>
+                  <option value="Lise">Lise</option>
+                  <option value="Ön Lisans">Ön Lisans</option>
+                  <option value="Lisans">Lisans</option>
+                  <option value="Yüksek Lisans">Yüksek Lisans</option>
+                  <option value="Doktora">Doktora</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Telefon Numarası</label>
+                <input type="tel" id="profPhone" required />
+              </div>
+
+              <div class="form-group">
+                <label>E-Posta</label>
+                <input type="email" id="profEmail" required />
+              </div>
+
+              <div class="span-2 identity-inline-row">
+                <div class="form-group" id="profTcGroup" style="margin-bottom:0;">
+                  <label>T.C. Kimlik Numarası (Kullanıcı Adı)</label>
+                  <input type="text" id="profTc" maxlength="11" required />
+                </div>
+                <div class="form-group" id="profPassportGroup" style="display:none; margin-bottom:0;">
+                  <label>Pasaport Numarası (Kullanıcı Adı)</label>
+                  <input type="text" id="profPassport" />
+                </div>
+                <label class="checkbox-inline" style="padding-bottom:9px; white-space:nowrap;">
+                  <input type="checkbox" id="profIsCitizen" onchange="toggleIdentityInput('profIsCitizen', 'profTcGroup', 'profPassportGroup')" />
+                  T.C. vatandaşıyım
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <div class="card-box">
           <h3 class="sub-section-title">Görev</h3>
