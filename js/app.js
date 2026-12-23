@@ -1,3 +1,48 @@
+function formatTurkishIban(rawValue) {
+  let digits = String(rawValue || "")
+    .toUpperCase()
+    .replace(/^TR/, "")
+    .replace(/\D/g, "")
+    .slice(0, 24);
+
+  if (!digits.length) return "TR";
+
+  const parts = ["TR" + digits.slice(0, 2)];
+  const rest = digits.slice(2);
+  for (let i = 0; i < rest.length; i += 4) {
+    parts.push(rest.slice(i, i + 4));
+  }
+  return parts.join(" ");
+}
+
+function attachIbanFormatter(inputEl) {
+  if (!inputEl || inputEl.dataset.ibanBound === "1") return;
+  inputEl.dataset.ibanBound = "1";
+
+  const applyFormat = () => {
+    inputEl.value = formatTurkishIban(inputEl.value);
+  };
+
+  inputEl.addEventListener("focus", () => {
+    if (!inputEl.value.trim()) inputEl.value = "TR";
+  });
+
+  inputEl.addEventListener("input", applyFormat);
+
+  inputEl.addEventListener("keydown", (e) => {
+    const start = inputEl.selectionStart ?? 0;
+    const end = inputEl.selectionEnd ?? 0;
+    if ((e.key === "Backspace" && start <= 2 && end <= 2) || (e.key === "Delete" && start < 2)) {
+      e.preventDefault();
+    }
+  });
+}
+
+function isValidTurkishIbanFormat(value) {
+  const compact = String(value || "").replace(/\s+/g, "").toUpperCase();
+  return /^TR\d{24}$/.test(compact);
+}
+
 function populateCityDropdowns() {
   document.querySelectorAll("select.city-select").forEach(sel => {
     const currentVal = sel.value;
@@ -192,6 +237,7 @@ function handleRegister(e) {
 
   state.users.push(newUser);
   state.currentUser = newUser.username;
+  state.currentUsername = newUser.username;
   window.activePortalTab = "profil";
   saveState();
   renderApp();
@@ -363,6 +409,12 @@ function renderApp() {
   if (typeof renderUserDocuments === "function") renderUserDocuments(user);
   if (typeof populateProfileForm === "function") populateProfileForm(user);
 
+  const ibanInput = document.getElementById("profIban");
+  if (ibanInput) {
+    attachIbanFormatter(ibanInput);
+    if (ibanInput.value) ibanInput.value = formatTurkishIban(ibanInput.value);
+  }
+
   if (user.role === "mhk" || user.role === "master" || user.permissions?.canApproveDocs) {
     if (typeof renderMhkPanel === "function") renderMhkPanel();
     if (typeof renderMasterManageLists === "function") renderMasterManageLists();
@@ -377,3 +429,4 @@ function renderApp() {
 populateCityDropdowns();
 renderApp();
 syncRegDutyFields();
+attachIbanFormatter(document.getElementById("profIban"));
