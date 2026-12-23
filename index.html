@@ -100,7 +100,6 @@
           </div>
         </div>
 
-        <!-- YENİ KAYIT: GÖREV -->
         <div class="reg-section-spacer">
           <h3 class="reg-sub-heading">Görev</h3>
 
@@ -482,7 +481,7 @@
 
         <div class="card-box">
           <h3 class="sub-section-title">Ek Bilgiler (İsteğe Bağlı)</h3>
-        
+
           <div class="form-grid">
             <div class="form-group">
               <label>Boy (cm)</label>
@@ -503,7 +502,7 @@
               </select>
             </div>
           </div>
-        
+
           <div class="reg-section-spacer languages-row-section">
             <div class="languages-row-top">
               <label class="languages-row-label">Bildiği Diller</label>
@@ -522,7 +521,7 @@
     <section id="tab-evraklar" class="tab-panel">
       <div class="section-header">
         <h2>Hakem Vizesi ve Evrak İşlemleri</h2>
-        <span class="portal-subtitle">Vize yenileme için istenen belgeleri yükleyip gönderebilirsiniz</span>
+        <span class="portal-subtitle">Tüm zorunlu belgeler MHK tarafından onaylandığında vizeniz VİZELİ olur</span>
       </div>
 
       <div class="card-box">
@@ -538,7 +537,7 @@
         </div>
 
         <div style="margin-top:14px;">
-          <strong style="font-size:13.5px;">Hakem Vizesi İçin Genel İstenen Belgeler:</strong>
+          <strong style="font-size:13.5px;">Hakem Vizesi İçin Zorunlu Belgeler:</strong>
           <ul class="req-doc-list">
             <li>Vize yenileme ücret dekontu</li>
             <li>Güncel sağlık raporu (sporcu/hakemlik yapabilir ibareli)</li>
@@ -705,215 +704,13 @@
       </div>
 
       <div class="card-box">
-        <h3 class="sub-section-title">Yeni Seminer Ekle (MHK)</h3>
+        <h3 class="sub-section-title">Yeni Seminer Ekle ve Yönet (MHK)</h3>
         <form onsubmit="mhkAddSeminar(event)" class="form-grid">
           <div class="form-group">
             <label>Seminer Adı</label>
             <input type="text" id="newSeminarTitle" placeholder="Örn: Ulusal Kural ve Video Hakemliği Semineri" required />
           </div>
           <div class="form-group">
-            <label>Tarih / Saat</label>
-            <input type="text" id="newSeminarDate" placeholder="Örn: 18 Ocak 2027 • 19:00" required />
-          </div>
-          <div class="form-group">
-            <label>Format / Platform</label>
-            <input type="text" id="newSeminarFormat" placeholder="Örn: Uzaktan (Zoom)" required />
-          </div>
-          <div class="form-group">
-            <label>Kapsam / Branş</label>
-            <input type="text" id="newSeminarScope" placeholder="Örn: Tüm Silahlar" required />
-          </div>
-          <div class="form-group full" style="display:flex; align-items:flex-end;">
-            <button type="submit" class="btn-blue">Semineri Yayınla</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="card-box">
-        <h3 class="sub-section-title">Seminer Başvuruları</h3>
-        <div id="mhkSeminarAccordions"></div>
-      </div>
-
-      <div class="card-box">
-        <h3 class="sub-section-title">Vize ve Belge Kontrolü (Kişi Bazlı)</h3>
-        <div id="mhkPersonDocAccordions"></div>
-      </div>
-
-      <div class="card-box">
-        <h3 class="sub-section-title">Yeni Hakem Kayıt Başvuruları</h3>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <thead>
-              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>Kullanıcı Adı (TC)</th><th>Durum</th><th>İşlem</th></tr>
-            </thead>
-            <tbody id="mhkUserApprovalBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-master-panel" class="tab-panel">
-      <div class="section-header">
-        <h2>Master Yönetim — Rol, Yetki ve Müsabaka Tanımlama</h2>
-        <span class="role-badge role-master">Tek Ana Federasyon Hesabı</span>
-      </div>
-
-      <div class="card-box">
-        <h3 class="sub-section-title">Kullanıcı Rolleri ve Yetki Tanımları</h3>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Kullanıcı</th>
-                <th>Hakemlik Derecesi</th>
-                <th>Sistem Rolü</th>
-                <th>Ek Yetkiler</th>
-                <th>Durum</th>
-              </tr>
-            </thead>
-            <tbody id="masterUsersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card-box">
-        <h3 class="sub-section-title">Yeni Müsabaka Ekle</h3>
-        <form onsubmit="masterAddMatch(event)" class="form-grid">
-          <div class="form-group">
-            <label>Müsabaka Adı</label>
-            <input type="text" id="newMatchTitle" placeholder="Örn: Yıldızlar Türkiye Kupası" required />
-          </div>
-          <div class="form-group">
-            <label>Tarih Aralığı</label>
-            <input type="text" id="newMatchDate" placeholder="Örn: 10–11 Nisan 2027" required />
-          </div>
-          <div class="form-group">
-            <label>Şehir / Salon</label>
-            <input type="text" id="newMatchCity" placeholder="Örn: Bursa — Nilüfer" required />
-          </div>
-          <div class="form-group">
-            <label>Silah Branşları</label>
-            <input type="text" id="newMatchWeapons" placeholder="Örn: Epe • Flöre • Kılıç" required />
-          </div>
-          <div class="form-group full" style="display:flex; align-items:flex-end;">
-            <button type="submit" class="btn-blue">Müsabakayı Yayınla</button>
-          </div>
-        </form>
-      </div>
-    </section>
-  </div>
-
-  <!-- GÜNCEL HAKEM LİSTESİ (PDF ÇIKTILI) MODALI -->
-  <div class="modal-backdrop" id="refereeListModal" onclick="if(event.target===this) closeRefereeListModal()">
-    <div class="modal-card" id="printableRefereeList">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
-        <div>
-          <h2 style="font-size:18px; font-weight:700;">Güncel Hakem Listesi</h2>
-          <p class="portal-subtitle">Türkiye Eskrim Federasyonu — Aktif Hakem ve Vize Durumu Raporu</p>
-        </div>
-        <div class="no-print" style="display:flex; gap:8px;">
-          <button type="button" class="btn-blue" onclick="window.print()">📄 PDF Al / Yazdır</button>
-          <button type="button" class="btn-ghost" onclick="closeRefereeListModal()">Kapat</button>
-        </div>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>İsim Soyisim</th>
-              <th>Hakemlik Derecesi</th>
-              <th>Bölgesi</th>
-              <th>Vize Durumu</th>
-            </tr>
-          </thead>
-          <tbody id="refereeListModalBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAÇ BAZLI ONAYLANMIŞ HAKEM LİSTESİ (PDF ÇIKTILI) MODALI -->
-  <div class="modal-backdrop" id="matchApprovedRefereesModal" onclick="if(event.target===this) closeMatchApprovedRefereesModal()">
-    <div class="modal-card" id="printableMatchApprovedReferees">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
-        <div>
-          <h2 id="matchPdfTitle" style="font-size:18px; font-weight:700;">Onaylanmış Hakem Listesi</h2>
-          <p id="matchPdfMeta" class="portal-subtitle"></p>
-        </div>
-        <div class="no-print" style="display:flex; gap:8px;">
-          <button type="button" class="btn-blue" onclick="window.print()">📄 PDF Al / Yazdır</button>
-          <button type="button" class="btn-ghost" onclick="closeMatchApprovedRefereesModal()">Kapat</button>
-        </div>
-      </div>
-
-      <div style="overflow-x:auto;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>İsim Soyisim</th>
-              <th>Hakemlik Derecesi</th>
-              <th>Bölgesi</th>
-              <th>Vize Durumu</th>
-            </tr>
-          </thead>
-          <tbody id="matchApprovedRefereesBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ŞİFREMİ UNUTTUM MODALI -->
-  <div class="modal-backdrop" id="forgotPasswordModal" onclick="if(event.target===this) closeForgotPasswordModal()">
-    <div class="modal-card" style="max-width:460px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2 style="font-size:17px; font-weight:700;">Şifremi Unuttum</h2>
-        <button type="button" class="btn-ghost" onclick="closeForgotPasswordModal()">Kapat</button>
-      </div>
-      <form onsubmit="handleForgotPassword(event)">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label>Kullanıcı Adı (T.C. / Pasaport) veya E-Posta</label>
-          <input type="text" id="forgotIdentifier" placeholder="Örn: 12345678901 veya ad@eposta.com" required />
-        </div>
-        <p class="portal-subtitle" style="margin-bottom:14px;">
-          Prototip modunda kayıtlı hesap bulunursa sıfırlama bilgisi simüle edilir.
-        </p>
-        <button type="submit" class="btn-blue" style="width:100%;">Sıfırlama Talebi Gönder</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ŞİFREMİ DEĞİŞTİR MODALI -->
-  <div class="modal-backdrop" id="changePasswordModal" onclick="if(event.target===this) closeChangePasswordModal()">
-    <div class="modal-card" style="max-width:460px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2 style="font-size:17px; font-weight:700;">Şifremi Değiştir</h2>
-        <button type="button" class="btn-ghost" onclick="closeChangePasswordModal()">Kapat</button>
-      </div>
-      <form onsubmit="handleChangePassword(event)">
-        <div class="form-group" style="margin-bottom:12px;">
-          <label>Mevcut Şifre</label>
-          <input type="password" id="currentPasswordInput" required />
-        </div>
-        <div class="form-group" style="margin-bottom:12px;">
-          <label>Yeni Şifre</label>
-          <input type="password" id="newPasswordInput" minlength="3" required />
-        </div>
-        <div class="form-group" style="margin-bottom:14px;">
-          <label>Yeni Şifre (Tekrar)</label>
-          <input type="password" id="confirmNewPasswordInput" minlength="3" required />
-        </div>
-        <button type="submit" class="btn-blue" style="width:100%;">Şifreyi Güncelle</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script src="js/data.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/ui-referee.js"></script>
-  <script src="js/ui-admin.js"></script>
-  <script src="js/app.js"></script>
-</body>
-</html>
+            <label>Tarih (Takvim veya Elle)</label>
+            <div class="date-hybrid-group">
+              <input type="text" id="newSeminarDate" placeholder="Örn: 18.01.2027 veya 18 Ocak 2027 •
