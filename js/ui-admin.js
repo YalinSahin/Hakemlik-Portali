@@ -39,6 +39,8 @@ function renderMhkPanel() {
     `;
   }).join("");
 
+  renderMhkSeminarAccordions();
+
   const personDocContainer = document.getElementById("mhkPersonDocAccordions");
   const groupedByUser = {};
   state.documents.forEach(d => {
@@ -107,6 +109,91 @@ function renderMhkPanel() {
       </td>
     </tr>
   `).join("");
+}
+
+function canCreateSeminar(user) {
+  return Boolean(user && (user.role === "mhk" || user.role === "master"));
+}
+
+function renderMhkSeminarAccordions() {
+  const container = document.getElementById("mhkSeminarAccordions");
+  if (!container) return;
+
+  const list = state.seminars || [];
+  container.innerHTML = list.length
+    ? list.map(s => {
+        const applicants = s.applicants || [];
+        const approved = s.approvedApplicants || [];
+        const rowsHtml = applicants.length
+          ? applicants.map(uname => {
+              const u = state.users.find(x => x.username === uname);
+              const isOk = approved.includes(uname);
+              return `
+                <div class="applicant-row">
+                  <div>
+                    <strong>${u ? u.name : uname}</strong>
+                    <span style="color:var(--muted); margin-left:8px;">${u?.license || "Hakem"} • ${u?.region || ""}</span>
+                  </div>
+                  ${isOk
+                    ? '<span class="status-pill st-ok">Onaylandı ✓</span>'
+                    : `<button type="button" class="btn-green" onclick="approveSeminarApplication('${s.id}', '${uname}')">Onay</button>`}
+                </div>
+              `;
+            }).join("")
+          : `<div style="font-size:13px; color:var(--muted); padding:6px 0;">Bu seminere henüz başvuru yapılmadı.</div>`;
+
+        return `
+          <details class="accordion-group">
+            <summary>
+              <div>
+                <span>${s.title}</span>
+                <span style="font-size:12.5px; color:var(--muted); font-weight:500; margin-left:8px;">(${s.date} • ${s.format})</span>
+              </div>
+              <span class="stats-pill">${applicants.length} Başvuru</span>
+            </summary>
+            <div class="accordion-body">${rowsHtml}</div>
+          </details>
+        `;
+      }).join("")
+    : `<p class="portal-subtitle">Henüz seminer kaydı yok.</p>`;
+}
+
+function approveSeminarApplication(seminarId, username) {
+  const s = (state.seminars || []).find(x => x.id === seminarId);
+  if (!s) return;
+  s.approvedApplicants = s.approvedApplicants || [];
+  if (!s.approvedApplicants.includes(username)) s.approvedApplicants.push(username);
+  saveState();
+  renderSeminars();
+  renderMhkSeminarAccordions();
+  showToast("Seminer başvurusu onaylandı.");
+}
+
+function mhkAddSeminar(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  if (!canCreateSeminar(user)) {
+    showToast("Seminer oluşturma yetkisi yalnızca MHK'dedir.");
+    return;
+  }
+
+  state.seminars = state.seminars || [];
+  const newSeminar = {
+    id: "sem-" + Date.now(),
+    title: document.getElementById("newSeminarTitle").value.trim(),
+    date: document.getElementById("newSeminarDate").value.trim(),
+    format: document.getElementById("newSeminarFormat").value.trim(),
+    scope: document.getElementById("newSeminarScope").value.trim(),
+    applicants: [],
+    approvedApplicants: []
+  };
+
+  state.seminars.unshift(newSeminar);
+  saveState();
+  e.target.reset();
+  renderSeminars();
+  renderMhkSeminarAccordions();
+  showToast(`"${newSeminar.title}" semineri yayınlandı.`);
 }
 
 function approveMatchApplication(matchId, username) {
