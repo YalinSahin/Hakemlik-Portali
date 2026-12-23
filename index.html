@@ -460,7 +460,7 @@
               </select>
             </div>
             <div class="form-group">
-              <label>IBAN Numarası (TR + 24 Rakam)</label>
+              <label>IBAN</label>
               <input
                 type="text"
                 id="profIban"
@@ -469,6 +469,7 @@
                 pattern="TR\d{2}( \d{4}){5} \d{2}"
                 placeholder="TR00 0000 0000 0000 0000 00"
                 autocomplete="off"
+                oninput="handleIbanInput(this)"
                 required
               />
             </div>
