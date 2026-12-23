@@ -95,6 +95,16 @@ function masterResetAllVisas() {
   showToast("Tüm vizeler VİZESİZ olarak sıfırlandı.");
 }
 
+function toggleUserPermission(username, key, checked) {
+  const user = (state.users || []).find(u => u.username === username);
+  if (!user) return;
+  user.permissions = Object.assign({ canApproveDocs: false }, user.permissions || {});
+  user.permissions[key] = Boolean(checked);
+  saveState();
+  if (typeof renderApp === "function") renderApp();
+  showToast("Yetki güncellendi.");
+}
+
 function renderMasterManageLists() {
   const matchBox = document.getElementById("masterMatchManageList");
   if (matchBox) {
@@ -152,4 +162,155 @@ function renderMasterUsersTable() {
       </td>
     </tr>
   `).join("") || `<tr><td colspan="5" class="portal-subtitle">Eşleşen hakem bulunamadı.</td></tr>`;
+}
+
+function renderMasterPanel() {
+  renderMasterManageLists();
+  renderMasterUsersTable();
+}
+
+function setMatchApplicantStatus(matchId, username, approve) {
+  const match = (state.matches || []).find(m => m.id === matchId);
+  if (!match) return;
+
+  match.applicants = Array.isArray(match.applicants) ? match.applicants : [];
+  match.approvedApplicants = Array.isArray(match.approvedApplicants) ? match.approvedApplicants : [];
+
+  if (approve) {
+    if (!match.approvedApplicants.includes(username)) match.approvedApplicants.push(username);
+  } else {
+    match.approvedApplicants = match.approvedApplicants.filter(u => u !== username);
+  }
+
+  saveState();
+  renderMhkPanel();
+  if (typeof renderMatches === "function") renderMatches();
+  showToast(approve ? "Başvuru onaylandı." : "Başvuru onayı kaldırıldı.");
+}
+
+function setDocStatus(docId, status) {
+  const doc = (state.documents || []).find(d => d.id === docId);
+  if (!doc) return;
+
+  doc.status = status;
+  doc.note = status === "Onaylandı"
+    ? "MHK tarafından onaylandı."
+    : status === "Reddedildi"
+      ? "MHK tarafından reddedildi."
+      : "İnceleme bekliyor.";
+
+  if (typeof syncUserVisaFromDocs === "function") {
+    syncUserVisaFromDocs(doc.username);
+  }
+
+  saveState();
+  renderMhkPanel();
+  const current = getCurrentUser();
+  if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
+  showToast(`Belge durumu "${status}" olarak güncellendi.`);
+}
+
+function renderMhkDocsTable() {
+  const tbody = document.getElementById("mhkDocsBody");
+  if (!tbody) return;
+
+  const docs = state.documents || [];
+  tbody.innerHTML = docs.map(d => {
+    const badgeClass = d.status === "Onaylandı"
+      ? "st-ok"
+      : d.status === "Reddedildi"
+        ? "st-reject"
+        : "st-wait";
+
+    return `
+      <tr>
+        <td><strong>${d.userName || d.username}</strong><div class="portal-subtitle">${d.username}</div></td>
+        <td>${d.type || "-"}</td>
+        <td>${d.fileName || "-"}</td>
+        <td>${d.date || "-"}</td>
+        <td><span class="status-pill ${badgeClass}">${d.status || "İnceleniyor"}</span></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-green" onclick="setDocStatus('${d.id}', 'Onaylandı')">Onayla</button>
+          <button type="button" class="btn-red" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="6" class="portal-subtitle">Henüz yüklenmiş belge yok.</td></tr>`;
+}
+
+function renderMhkMatchApplications() {
+  const container = document.getElementById("mhkMatchApplicationsList");
+  if (!container) return;
+
+  const matches = state.matches || [];
+  const users = state.users || [];
+  const docs = state.documents || [];
+
+  container.innerHTML = matches.map(m => {
+    const applicants = Array.isArray(m.applicants) ? m.applicants : [];
+    const approved = Array.isArray(m.approvedApplicants) ? m.approvedApplicants : [];
+
+    const rowsHtml = applicants.length
+      ? applicants.map(username => {
+          const user = users.find(u => u.username === username);
+          const isApproved = approved.includes(username);
+          const userDocs = docs.filter(d => d.username === username);
+
+          const docsHtml = userDocs.length
+            ? userDocs.map(d => {
+                const pillClass = d.status === "Onaylandı"
+                  ? "st-ok"
+                  : d.status === "Reddedildi"
+                    ? "st-reject"
+                    : "st-wait";
+                return `
+                  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:12.5px;">
+                    <span class="status-pill ${pillClass}">${d.type}: ${d.status}</span>
+                    <span class="portal-subtitle">${d.fileName || ""} (${d.date || ""})</span>
+                    <button type="button" class="btn-green" style="padding:3px 8px; font-size:11.5px;" onclick="setDocStatus('${d.id}', 'Onaylandı')">Belge Onayla</button>
+                    <button type="button" class="btn-red" style="padding:3px 8px; font-size:11.5px;" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
+                  </div>
+                `;
+              }).join("")
+            : `<div class="portal-subtitle" style="margin-top:6px; font-size:12px;">Yüklü belge bulunmuyor.</div>`;
+
+          return `
+            <div class="applicant-row" style="align-items:flex-start;">
+              <div style="flex:1; min-width:240px;">
+                <div>
+                  <strong>${user ? user.name : username}</strong>
+                  <span class="portal-subtitle"> • ${username} • ${user?.license || "-"}</span>
+                  <span class="status-pill ${isApproved ? "st-ok" : "st-wait"}" style="margin-left:6px;">
+                    ${isApproved ? "Onaylandı" : "Beklemede"}
+                  </span>
+                </div>
+                ${docsHtml}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-green" onclick="setMatchApplicantStatus('${m.id}', '${username}', true)">Onayla</button>
+                <button type="button" class="btn-red" onclick="setMatchApplicantStatus('${m.id}', '${username}', false)">Reddet</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<div class="portal-subtitle">Bu müsabakaya henüz başvuru yok.</div>`;
+
+    return `
+      <details class="accordion-group" open>
+        <summary>
+          <span>${m.title} <span class="portal-subtitle">(${m.date} • ${m.city})</span></span>
+          <span class="stats-pill">${applicants.length} Başvuru</span>
+        </summary>
+        <div class="accordion-body">
+          ${rowsHtml}
+        </div>
+      </details>
+    `;
+  }).join("") || `<div class="portal-subtitle">Müsabaka kaydı bulunmuyor.</div>`;
+}
+
+function renderMhkPanel() {
+  renderMhkDocsTable();
+  renderMhkMatchApplications();
+  renderMasterManageLists();
 }
