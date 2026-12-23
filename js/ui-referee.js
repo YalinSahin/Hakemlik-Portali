@@ -1,5 +1,87 @@
 let pendingProfilePhotoDataUrl = null;
 
+const COMMON_LANGUAGES = [
+  "Türkçe", "İngilizce", "Fransızca", "Almanca", "İtalyanca",
+  "İspanyolca", "Rusça", "Arapça", "Diğer"
+];
+
+const LANGUAGE_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2", "Ana Dil"];
+
+function formatTurkishPhone(rawValue) {
+  const digits = String(rawValue || "").replace(/\D/g, "").slice(0, 11);
+  const p1 = digits.slice(0, 4);
+  const p2 = digits.slice(4, 7);
+  const p3 = digits.slice(7, 9);
+  const p4 = digits.slice(9, 11);
+
+  let out = p1;
+  if (p2) out += " " + p2;
+  if (p3) out += " " + p3;
+  if (p4) out += " " + p4;
+  return out;
+}
+
+function handlePhoneInput(inputEl) {
+  if (!inputEl) return;
+  inputEl.value = formatTurkishPhone(inputEl.value);
+}
+
+function createLanguageRowHtml(selectedLang = "", selectedLevel = "", showRemove = false) {
+  const langOptions =
+    `<option value="">Dil seçiniz...</option>` +
+    COMMON_LANGUAGES.map(l =>
+      `<option value="${l}" ${l === selectedLang ? "selected" : ""}>${l}</option>`
+    ).join("");
+
+  const levelOptions =
+    `<option value="">Seviye...</option>` +
+    LANGUAGE_LEVELS.map(lvl =>
+      `<option value="${lvl}" ${lvl === selectedLevel ? "selected" : ""}>${lvl}</option>`
+    ).join("");
+
+  return `
+    <div class="lang-row">
+      <select class="prof-lang-name">${langOptions}</select>
+      <select class="prof-lang-level">${levelOptions}</select>
+      ${showRemove
+        ? `<button type="button" class="lang-remove-btn" onclick="this.parentElement.remove()" title="Dili kaldır">×</button>`
+        : `<span style="width:34px;"></span>`}
+    </div>
+  `;
+}
+
+function renderLanguageRows(languages) {
+  const container = document.getElementById("profLanguagesContainer");
+  if (!container) return;
+
+  const list = Array.isArray(languages) && languages.length
+    ? languages
+    : [{ language: "", level: "" }];
+
+  container.innerHTML = list.map((item, idx) =>
+    createLanguageRowHtml(item.language || "", item.level || "", idx > 0)
+  ).join("");
+}
+
+function addLanguageRow() {
+  const container = document.getElementById("profLanguagesContainer");
+  if (!container) return;
+  container.insertAdjacentHTML("beforeend", createLanguageRowHtml("", "", true));
+}
+
+function collectLanguageRows() {
+  const container = document.getElementById("profLanguagesContainer");
+  if (!container) return [];
+
+  const rows = Array.from(container.querySelectorAll(".lang-row"));
+  return rows
+    .map(row => ({
+      language: row.querySelector(".prof-lang-name")?.value || "",
+      level: row.querySelector(".prof-lang-level")?.value || ""
+    }))
+    .filter(item => item.language || item.level);
+}
+
 function renderMatches() {
   const user = getCurrentUser();
   const container = document.getElementById("matchCardsContainer");
@@ -340,6 +422,12 @@ function bindProfileEvents() {
     photoInput.dataset.bound = "1";
   }
 
+  const phoneInput = document.getElementById("profPhone");
+  if (phoneInput && !phoneInput.dataset.phoneBound) {
+    phoneInput.addEventListener("input", () => handlePhoneInput(phoneInput));
+    phoneInput.dataset.phoneBound = "1";
+  }
+
   const citizenEl = document.getElementById("profIsCitizen");
   if (citizenEl && !citizenEl.dataset.requiredBound) {
     citizenEl.addEventListener("change", syncProfileIdentityRequired);
@@ -379,7 +467,7 @@ function populateProfileForm(user) {
   setVal("profBirthDate", user.birthDate || "");
   setVal("profGender", user.gender || "Erkek");
   setVal("profEducation", user.education || "Lisans");
-  setVal("profPhone", user.phone || "");
+  setVal("profPhone", formatTurkishPhone(user.phone || ""));
   setVal("profEmail", user.email || "");
 
   const duties = user.duties || {
@@ -425,6 +513,7 @@ function populateProfileForm(user) {
   setVal("profHeight", user.height || "");
   setVal("profWeight", user.weight || "");
   setVal("profBlood", user.blood || "");
+  renderLanguageRows(user.languages);
 
   bindProfileEvents();
   syncProfileIdentityRequired();
@@ -435,6 +524,13 @@ function saveProfile(e) {
   e.preventDefault();
   const user = getCurrentUser();
   if (!user) return;
+
+  const formattedPhone = formatTurkishPhone(document.getElementById("profPhone")?.value || "");
+  const phoneDigits = formattedPhone.replace(/\D/g, "");
+  if (phoneDigits.length !== 11) {
+    showToast("Telefon numarası 11 haneli olmalıdır (örn: 0533 414 96 51).");
+    return;
+  }
 
   const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
   const tcVal = (document.getElementById("profTc")?.value || "").trim();
@@ -480,6 +576,12 @@ function saveProfile(e) {
     return;
   }
 
+  const languages = collectLanguageRows();
+  if (languages.find(x => !x.language || !x.level)) {
+    showToast("Eklediğiniz dil satırında hem dil hem seviye seçmelisiniz.");
+    return;
+  }
+
   const firstName = (document.getElementById("profFirstName")?.value || "").trim();
   const lastName = (document.getElementById("profLastName")?.value || "").trim();
 
@@ -494,7 +596,7 @@ function saveProfile(e) {
   user.birthDate = document.getElementById("profBirthDate")?.value || "";
   user.gender = document.getElementById("profGender")?.value || "Erkek";
   user.education = document.getElementById("profEducation")?.value || "Lisans";
-  user.phone = (document.getElementById("profPhone")?.value || "").trim();
+  user.phone = formattedPhone;
   user.email = (document.getElementById("profEmail")?.value || "").trim();
 
   user.duties = duties;
@@ -525,6 +627,7 @@ function saveProfile(e) {
   user.height = (document.getElementById("profHeight")?.value || "").trim();
   user.weight = (document.getElementById("profWeight")?.value || "").trim();
   user.blood = document.getElementById("profBlood")?.value || "";
+  user.languages = languages;
 
   saveState();
   const nameBadge = document.getElementById("currentUserName");
