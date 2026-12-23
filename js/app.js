@@ -16,7 +16,7 @@ function renderNavTabs(user) {
   ];
 
   const otherTabs = [
-    { id: "musabakalar", label: "Müsabaka Listesi" },
+    { id: "musabakalar", label: "Müsabaka & Seminer Başvurusu" },
     { id: "kayitlar", label: "Kayıtlar" }
   ];
 
@@ -93,6 +93,7 @@ function renderApp() {
 
   renderNavTabs(user);
   renderMatches();
+  renderSeminars();
   renderUserDocuments(user);
   populateProfileForm(user);
 
