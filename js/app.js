@@ -200,8 +200,20 @@ function handleRegister(e) {
 
 function logout() {
   state.currentUser = null;
+  state.currentUsername = null;
   window.activePortalTab = "profil";
   saveState();
+
+  const authView = document.getElementById("authView");
+  const portalApp = document.getElementById("portalApp");
+  if (portalApp) portalApp.style.display = "none";
+  if (authView) authView.style.display = "block";
+
+  const loginUsername = document.getElementById("loginUsername");
+  const loginPassword = document.getElementById("loginPassword");
+  if (loginUsername) loginUsername.value = "";
+  if (loginPassword) loginPassword.value = "";
+
   renderApp();
   showToast("Çıkış yapıldı.");
 }
