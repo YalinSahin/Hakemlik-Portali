@@ -852,3 +852,34 @@ table.data-table th {
   padding: 0 2px;
   user-select: none;
 }
+
+.lang-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(150px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.lang-remove-btn {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--red);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-remove-btn:hover {
+  background: var(--red-bg);
+}
+
+@media (max-width: 600px) {
+  .lang-row {
+    grid-template-columns: 1fr auto;
+  }
+  .lang-row select:first-child {
+    grid-column: 1 / -1;
+  }
+}
