@@ -210,7 +210,7 @@
       ⚠️ Başvurunuz henüz <strong>MHK / Federasyon onayı</strong> bekliyor. Vize evraklarınızı yükleyebilirsiniz; hesabınız onaylandığında müsabaka başvurularınız aktifleşecektir.
     </div>
 
-    <section id="tab-musabakalar" class="tab-panel">
+<section id="tab-musabakalar" class="tab-panel">
       <div class="section-header">
         <h2>Açık Müsabakalar ve Görev Başvurusu</h2>
         <button type="button" class="calendar-link-btn" onclick="openSeasonMatrix()">
@@ -218,23 +218,35 @@
         </button>
       </div>
       <div id="matchCardsContainer"></div>
+
+      <div class="section-header" style="margin-top:28px;">
+        <h2>Seminer Başvurusu</h2>
+        <span class="portal-subtitle">Hakem ve teknik eğitim seminerleri</span>
+      </div>
+      <div id="seminarCardsContainer"></div>
     </section>
 
-    <section id="tab-takvim-matris" class="tab-panel">
+<section id="tab-takvim-matris" class="tab-panel">
       <div class="section-header">
         <h2>2026–2027 Sezonu Müsabaka Matrisi</h2>
         <button type="button" class="btn-ghost" onclick="switchTab('musabakalar')">
-          ← Müsabaka Listesine Dön
+          ← Müsabaka &amp; Seminer Listesine Dön
         </button>
       </div>
       <div class="matrix-wrapper">
         <table class="season-matrix" id="seasonMatrixTable"></table>
       </div>
+      <div class="matrix-legend" aria-label="Turnuva türleri lejandı">
+        <span class="legend-item"><span class="legend-swatch swatch-national"></span> Ulusal</span>
+        <span class="legend-item"><span class="legend-swatch swatch-efc"></span> EFC</span>
+        <span class="legend-item"><span class="legend-swatch swatch-fie"></span> FIE</span>
+        <span class="legend-item"><span class="legend-swatch swatch-seminar"></span> Seminer</span>
+      </div>
       <div class="selected-event-box">
         <div>
           <div style="font-size:11.5px; color:var(--muted); font-weight:600;">SEÇİLİ HÜCRE DETAYI</div>
           <div id="selectedEventTitle" style="font-size:15px; font-weight:700; margin-top:2px;">Henüz bir hücre seçilmedi</div>
-          <div id="selectedEventMeta" style="font-size:13px; color:var(--muted); margin-top:2px;">Tablodaki mavi hücrelere tıklayarak detay görebilir ve başvuru yapabilirsin.</div>
+          <div id="selectedEventMeta" style="font-size:13px; color:var(--muted); margin-top:2px;">Tablodaki renkli hücrelere tıklayarak detay görebilir ve başvuru yapabilirsin.</div>
         </div>
         <button type="button" class="btn-blue" id="matrixApplyBtn" style="display:none;"></button>
       </div>
@@ -634,6 +646,36 @@
             <tbody id="mhkUserApprovalBody"></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Yeni Seminer Ekle (MHK)</h3>
+        <form onsubmit="mhkAddSeminar(event)" class="form-grid">
+          <div class="form-group">
+            <label>Seminer Adı</label>
+            <input type="text" id="newSeminarTitle" placeholder="Örn: Ulusal Kural ve Video Hakemliği Semineri" required />
+          </div>
+          <div class="form-group">
+            <label>Tarih / Saat</label>
+            <input type="text" id="newSeminarDate" placeholder="Örn: 18 Ocak 2027 • 19:00" required />
+          </div>
+          <div class="form-group">
+            <label>Format / Platform</label>
+            <input type="text" id="newSeminarFormat" placeholder="Örn: Uzaktan (Zoom)" required />
+          </div>
+          <div class="form-group">
+            <label>Kapsam / Branş</label>
+            <input type="text" id="newSeminarScope" placeholder="Örn: Tüm Silahlar" required />
+          </div>
+          <div class="form-group full" style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn-blue">Semineri Yayınla</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Seminer Başvuruları</h3>
+        <div id="mhkSeminarAccordions"></div>
       </div>
     </section>
 
