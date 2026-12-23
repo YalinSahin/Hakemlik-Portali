@@ -58,6 +58,71 @@ function toggleMatchApply(matchId) {
   }
 }
 
+function renderSeminars() {
+  const user = getCurrentUser();
+  const container = document.getElementById("seminarCardsContainer");
+  if (!container || !user) return;
+
+  const list = state.seminars || [];
+  if (!list.length) {
+    container.innerHTML = `<div class="card-box portal-subtitle">Şu anda açık seminer bulunmuyor.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(s => {
+    const applied = (s.applicants || []).includes(user.username);
+    const approved = (s.approvedApplicants || []).includes(user.username);
+    return `
+      <div class="match-card">
+        <div>
+          <div class="match-title">${s.title} ${approved ? '<span class="status-pill st-ok">Kayıt Onaylandı</span>' : ""}</div>
+          <div class="match-meta">
+            <span>📅 ${s.date}</span>
+            <span>💻 ${s.format}</span>
+            <span class="tag">${s.scope}</span>
+          </div>
+        </div>
+        <button class="btn-blue ${applied ? "applied" : ""}" onclick="toggleSeminarApply('${s.id}')">
+          ${applied ? "Başvuruldu ✓" : "Başvur"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function toggleSeminarApply(seminarId) {
+  const user = getCurrentUser();
+  if (!user) return;
+
+  if (user.role === "user" && !user.approved) {
+    showToast("Hesabınız MHK tarafından onaylanmadan seminer başvurusu yapamazsınız.");
+    return;
+  }
+
+  const sem = (state.seminars || []).find(s => s.id === seminarId);
+  if (!sem) return;
+
+  sem.applicants = sem.applicants || [];
+  const idx = sem.applicants.indexOf(user.username);
+  if (idx > -1) {
+    sem.applicants.splice(idx, 1);
+    sem.approvedApplicants = (sem.approvedApplicants || []).filter(u => u !== user.username);
+    showToast(`"${sem.title}" seminer başvurunuz geri çekildi.`);
+  } else {
+    sem.applicants.push(user.username);
+    showToast(`"${sem.title}" semineri için başvurunuz alındı.`);
+  }
+
+  saveState();
+  renderSeminars();
+  if (document.getElementById("tab-takvim-matris")?.classList.contains("active")) {
+    buildSeasonMatrix();
+  }
+  if (user.role !== "user" && typeof renderMhkPanel === "function") {
+    renderMhkPanel();
+  }
+}
+
 function openSeasonMatrix() {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
   document.getElementById("tab-takvim-matris")?.classList.add("active");
@@ -89,9 +154,13 @@ function buildSeasonMatrix() {
         const key = `${weekend}|${w.key}|${age}`;
         const ev = MATRIX_EVENTS[key];
         if (ev) {
-          const matchObj = state.matches.find(m => m.id === ev.id);
-          const isApplied = matchObj && matchObj.applicants.includes(user.username);
-          html += `<td class="cell-event ${isApplied ? "applied-cell" : ""} ${selectedCellKey === key ? "selected-cell" : ""} ${div}" onclick="selectMatrixCell('${key}')">${ev.code}</td>`;
+          const isSeminar = ev.type === "seminar";
+          const itemObj = isSeminar
+            ? (state.seminars || []).find(s => s.id === ev.id)
+            : state.matches.find(m => m.id === ev.id);
+          const isApplied = Boolean(itemObj && (itemObj.applicants || []).includes(user.username));
+          const typeClass = ev.type ? `type-${ev.type}` : "type-national";
+          html += `<td class="cell-event ${typeClass} ${isApplied ? "applied-cell" : ""} ${selectedCellKey === key ? "selected-cell" : ""} ${div}" onclick="selectMatrixCell('${key}')">${ev.code}</td>`;
         } else {
           html += `<td class="cell-empty ${div}">—</td>`;
         }
@@ -108,14 +177,18 @@ function buildSeasonMatrix() {
   if (selectedCellKey && MATRIX_EVENTS[selectedCellKey]) {
     const [weekend, weapon, age] = selectedCellKey.split("|");
     const ev = MATRIX_EVENTS[selectedCellKey];
-    const matchObj = state.matches.find(m => m.id === ev.id);
-    const applied = matchObj && matchObj.applicants.includes(user.username);
+    const isSeminar = ev.type === "seminar";
+    const itemObj = isSeminar
+      ? (state.seminars || []).find(s => s.id === ev.id)
+      : state.matches.find(m => m.id === ev.id);
+    const applied = Boolean(itemObj && (itemObj.applicants || []).includes(user.username));
+
     document.getElementById("selectedEventTitle").textContent = `${ev.name} (${weapon} • ${age})`;
     document.getElementById("selectedEventMeta").textContent = `📅 ${weekend} | 📍 ${ev.city}`;
     btn.style.display = "inline-block";
     btn.className = applied ? "btn-blue applied" : "btn-blue";
     btn.textContent = applied ? "Başvuruldu ✓" : "Başvur";
-    btn.onclick = () => toggleMatchApply(ev.id);
+    btn.onclick = () => (isSeminar ? toggleSeminarApply(ev.id) : toggleMatchApply(ev.id));
   } else {
     btn.style.display = "none";
   }
