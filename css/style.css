@@ -214,7 +214,13 @@ body {
 
 .tab-btn:hover { background: var(--surface); color: var(--text); }
 .tab-btn.active { background: #eff6ff; color: var(--primary); border-color: #bfdbfe; }
-.tab-btn.logout-btn { margin-left: auto; color: var(--red); }
+.tab-btn.password-btn {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface);
+}
+.tab-btn.password-btn:hover { background: #e2e8f0; }
+.tab-btn.logout-btn { margin-left: 0; color: var(--red); }
 .tab-btn.logout-btn:hover { background: var(--red-bg); }
 
 .tab-panel { display: none; margin-top: 24px; }
@@ -328,6 +334,19 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.link-btn:hover { color: var(--primary-hover); }
 
 .status-pill {
   display: inline-block;
@@ -475,8 +494,40 @@ table.season-matrix thead tr:nth-child(2) th {
 .cell-empty { color: #cbd5e1; }
 .cell-event { background: #eff6ff; color: #1d4ed8; font-weight: 700; cursor: pointer; }
 .cell-event:hover { background: #dbeafe; }
-.cell-event.applied-cell { background: #dcfce7; color: #15803d; }
+.cell-event.type-national { background: #fef2f2; color: #dc2626; }
+.cell-event.type-national:hover { background: #fee2e2; }
+.cell-event.type-efc { background: #f0fdf4; color: #15803d; }
+.cell-event.type-efc:hover { background: #dcfce7; }
+.cell-event.type-fie { background: #eff6ff; color: #1d4ed8; }
+.cell-event.type-fie:hover { background: #dbeafe; }
+.cell-event.type-seminar { background: #fff7ed; color: #c2410c; }
+.cell-event.type-seminar:hover { background: #ffedd5; }
+.cell-event.applied-cell { box-shadow: inset 0 0 0 2px #0f172a; }
 .cell-event.selected-cell { outline: 2px solid #2563eb; outline-offset: -2px; }
+
+.matrix-legend {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legend-item { display: inline-flex; align-items: center; gap: 8px; }
+.legend-swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+.swatch-national { background: #dc2626; }
+.swatch-efc { background: #15803d; }
+.swatch-fie { background: #1d4ed8; }
+.swatch-seminar { background: #ea580c; }
 
 .selected-event-box {
   margin-top: 14px;
@@ -704,104 +755,4 @@ table.data-table th {
   font-weight: 700;
   padding: 0 2px;
   user-select: none;
-}
-
-.cell-event.type-national {
-  background: #fef2f2;
-  color: #dc2626;
-}
-.cell-event.type-national:hover {
-  background: #fee2e2;
-}
-
-.cell-event.type-efc {
-  background: #f0fdf4;
-  color: #15803d;
-}
-.cell-event.type-efc:hover {
-  background: #dcfce7;
-}
-
-.cell-event.type-fie {
-  background: #eff6ff;
-  color: #1d4ed8;
-}
-.cell-event.type-fie:hover {
-  background: #dbeafe;
-}
-
-.cell-event.type-seminar {
-  background: #fff7ed;
-  color: #c2410c;
-}
-.cell-event.type-seminar:hover {
-  background: #ffedd5;
-}
-
-.cell-event.applied-cell {
-  box-shadow: inset 0 0 0 2px #0f172a;
-}
-
-.matrix-legend {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  margin-top: 10px;
-  padding: 10px 16px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.legend-swatch {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  display: inline-block;
-}
-
-.swatch-national { background: #dc2626; }
-.swatch-efc { background: #15803d; }
-.swatch-fie { background: #1d4ed8; }
-.swatch-seminar { background: #ea580c; }
-
-.link-btn {
-  background: none;
-  border: none;
-  color: var(--primary);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  padding: 0;
-  text-decoration: underline;
-}
-
-.link-btn:hover {
-  color: var(--primary-hover);
-}
-
-.tab-btn.password-btn {
-  color: var(--text);
-  border-color: var(--border);
-  background: var(--surface);
-}
-
-.tab-btn.password-btn:hover {
-  background: #e2e8f0;
-}
-
-.tab-btn.logout-btn {
-  margin-left: 0;
 }
