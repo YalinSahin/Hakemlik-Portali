@@ -696,3 +696,12 @@ table.data-table th {
     grid-template-columns: 1fr;
   }
 }
+
+.nav-divider {
+  display: inline-flex;
+  align-items: center;
+  color: var(--border-strong);
+  font-weight: 700;
+  padding: 0 2px;
+  user-select: none;
+}
