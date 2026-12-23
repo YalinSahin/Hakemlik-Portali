@@ -314,23 +314,23 @@
       <form onsubmit="saveProfile(event)">
         <div class="card-box">
           <h3 class="sub-section-title">Kişisel Bilgiler</h3>
+
+          <div class="profile-photo-bar">
+            <div class="profile-avatar-preview" id="profPhotoPreview">Resim Yok</div>
+            <div style="flex:1; min-width:200px;">
+              <label for="profPhotoInput">Profil Resmi Ekle / Değiştir</label>
+              <input type="file" id="profPhotoInput" accept="image/*" onchange="handleProfilePhotoChange(event)" style="margin-top:6px;" />
+            </div>
+          </div>
+
           <div class="form-grid">
             <div class="form-group">
-              <label>Ad Soyad</label>
-              <input type="text" id="profName" required />
+              <label>Ad</label>
+              <input type="text" id="profFirstName" required />
             </div>
             <div class="form-group">
-              <label>Hakemlik Derecesi</label>
-              <select id="profLicense">
-                <option value="Aday">Aday</option>
-                <option value="İl">İl</option>
-                <option value="Ulusal">Ulusal</option>
-                <option value="Uluslararası">Uluslararası</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Hakem Bölgesi (İl)</label>
-              <select id="profRegion" class="city-select"></select>
+              <label>Soyad</label>
+              <input type="text" id="profLastName" required />
             </div>
             <div class="form-group">
               <label>Doğum Tarihi</label>
@@ -374,6 +374,73 @@
             <div class="form-group" id="profPassportGroup" style="display:none;">
               <label>Pasaport Numarası (Kullanıcı Adı)</label>
               <input type="text" id="profPassport" />
+            </div>
+          </div>
+        </div>
+
+        <!-- YENİ ALT BAŞLIK: GÖREV -->
+        <div class="card-box">
+          <h3 class="sub-section-title">Görev</h3>
+
+          <div class="role-duty-row inactive" id="dutyRowReferee">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyReferee" onchange="syncDutyFields()" />
+              Hakem
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Hakemlik Derecesi</label>
+                <select id="profLicense" disabled>
+                  <option value="Aday">Aday</option>
+                  <option value="İl">İl</option>
+                  <option value="Ulusal">Ulusal</option>
+                  <option value="Uluslararası">Uluslararası</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="profRegion" class="city-select" disabled></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowClub">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyClubRep" onchange="syncDutyFields()" />
+              Kulüp Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowProvince">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyProvinceRep" onchange="syncDutyFields()" />
+              İl Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowCoach">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyCoach" onchange="syncDutyFields()" />
+              Antrenör
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="coachRegion" class="city-select" disabled></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Derecesi</label>
+                <select id="coachDegree" disabled>
+                  <option value="">Seçiniz...</option>
+                  <option value="1. Kademe">1. Kademe</option>
+                  <option value="2. Kademe">2. Kademe</option>
+                  <option value="3. Kademe">3. Kademe</option>
+                  <option value="4. Kademe">4. Kademe</option>
+                  <option value="5. Kademe">5. Kademe</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
