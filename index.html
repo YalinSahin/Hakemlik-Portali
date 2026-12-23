@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Türkiye Eskrim Federasyonu Portalı</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -459,8 +460,17 @@
               </select>
             </div>
             <div class="form-group">
-              <label>IBAN Numarası</label>
-              <input type="text" id="profIban" placeholder="TR00 0000 0000 0000 0000 0000 00" required />
+              <label>IBAN Numarası (TR + 24 Rakam)</label>
+              <input
+                type="text"
+                id="profIban"
+                inputmode="numeric"
+                maxlength="32"
+                pattern="TR\d{2}( \d{4}){5} \d{2}"
+                placeholder="TR00 0000 0000 0000 0000 00"
+                autocomplete="off"
+                required
+              />
             </div>
           </div>
         </div>
@@ -713,8 +723,7 @@
           <div class="form-group">
             <label>Tarih (Takvim veya Elle)</label>
             <div class="date-hybrid-group">
-              <input type="text" id="newSeminarDate" placeholder="Örn: 18.01.2027 veya 18 Ocak 2027 •
-<input type="text" id="newSeminarDate" placeholder="Örn: 18.01.2027 veya 18 Ocak 2027 • 19:00" required />
+              <input type="text" id="newSeminarDate" placeholder="Örn: 18.01.2027 veya 18 Ocak 2027 • 19:00" required />
               <input type="date" aria-label="Seminer tarihi seç" onchange="syncDateFromPicker(this, 'newSeminarDate')" />
             </div>
           </div>
