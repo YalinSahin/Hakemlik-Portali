@@ -7,8 +7,249 @@ function populateCityDropdowns() {
   });
 }
 
+function toggleAuthForm(mode) {
+  const wrapper = document.getElementById("authView");
+  const loginForm = document.getElementById("loginForm");
+  const registerForm = document.getElementById("registerForm");
+  const btnLogin = document.getElementById("btnShowLogin");
+  const btnReg = document.getElementById("btnShowRegister");
+
+  const isLogin = mode === "login";
+  if (wrapper) wrapper.classList.toggle("login-mode", isLogin);
+  if (loginForm) loginForm.style.display = isLogin ? "block" : "none";
+  if (registerForm) registerForm.style.display = isLogin ? "none" : "block";
+  if (btnLogin) btnLogin.classList.toggle("active", isLogin);
+  if (btnReg) btnReg.classList.toggle("active", !isLogin);
+
+  if (!isLogin && typeof syncRegDutyFields === "function") {
+    syncRegDutyFields();
+  }
+}
+
+function handleCountryChange() {
+  const country = document.getElementById("regCountry")?.value || "TR";
+  const isTr = country === "TR";
+  const tcGroup = document.getElementById("regTcGroup");
+  const passportGroup = document.getElementById("regPassportGroup");
+  const tcInput = document.getElementById("regTc");
+  const passportInput = document.getElementById("regPassport");
+
+  if (tcGroup) tcGroup.style.display = isTr ? "flex" : "none";
+  if (passportGroup) passportGroup.style.display = isTr ? "none" : "flex";
+  if (tcInput) tcInput.required = isTr;
+  if (passportInput) passportInput.required = !isTr;
+}
+
+function toggleIdentityInput(checkboxId, tcGroupId, passportGroupId) {
+  const isCitizen = Boolean(document.getElementById(checkboxId)?.checked);
+  const tcGroup = document.getElementById(tcGroupId);
+  const passportGroup = document.getElementById(passportGroupId);
+  if (tcGroup) tcGroup.style.display = isCitizen ? "flex" : "none";
+  if (passportGroup) passportGroup.style.display = isCitizen ? "none" : "flex";
+}
+
+function syncRegDutyFields() {
+  const refChecked = Boolean(document.getElementById("regDutyReferee")?.checked);
+  const clubChecked = Boolean(document.getElementById("regDutyClubRep")?.checked);
+  const provChecked = Boolean(document.getElementById("regDutyProvinceRep")?.checked);
+  const coachChecked = Boolean(document.getElementById("regDutyCoach")?.checked);
+
+  document.getElementById("regDutyRowReferee")?.classList.toggle("inactive", !refChecked);
+  document.getElementById("regDutyRowClub")?.classList.toggle("inactive", !clubChecked);
+  document.getElementById("regDutyRowProvince")?.classList.toggle("inactive", !provChecked);
+  document.getElementById("regDutyRowCoach")?.classList.toggle("inactive", !coachChecked);
+
+  const degEl = document.getElementById("regDegree");
+  const regEl = document.getElementById("regRegion");
+  if (degEl) { degEl.disabled = !refChecked; degEl.required = refChecked; }
+  if (regEl) { regEl.disabled = !refChecked; regEl.required = refChecked; }
+
+  const coachRegEl = document.getElementById("regCoachRegion");
+  const coachDegEl = document.getElementById("regCoachDegree");
+  if (coachRegEl) { coachRegEl.disabled = !coachChecked; coachRegEl.required = coachChecked; }
+  if (coachDegEl) { coachDegEl.disabled = !coachChecked; coachDegEl.required = coachChecked; }
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const username = (document.getElementById("loginUsername")?.value || "").trim();
+  const password = document.getElementById("loginPassword")?.value || "";
+
+  const found = (state.users || []).find(
+    u => u.username === username && u.password === password
+  );
+
+  if (!found) {
+    showToast("Kullanıcı adı veya şifre hatalı.");
+    return;
+  }
+
+  state.currentUser = found.username;
+  window.activePortalTab = "profil";
+  saveState();
+  renderApp();
+  showToast(`Hoş geldiniz, ${found.name}.`);
+}
+
+function quickLogin(username) {
+  const found = (state.users || []).find(u => u.username === username);
+  if (!found) {
+    showToast("Demo kullanıcı bulunamadı.");
+    return;
+  }
+  state.currentUser = found.username;
+  window.activePortalTab = "profil";
+  saveState();
+  renderApp();
+  showToast(`${found.name} olarak giriş yapıldı.`);
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+
+  const firstName = (document.getElementById("regFirstName")?.value || "").trim();
+  const lastName = (document.getElementById("regLastName")?.value || "").trim();
+  const country = document.getElementById("regCountry")?.value || "TR";
+  const isTr = country === "TR";
+  const tc = (document.getElementById("regTc")?.value || "").trim();
+  const passport = (document.getElementById("regPassport")?.value || "").trim();
+  const username = isTr ? tc : passport;
+
+  const password = document.getElementById("regPassword")?.value || "";
+  const passwordConfirm = document.getElementById("regPasswordConfirm")?.value || "";
+
+  if (!username) {
+    showToast(isTr ? "11 haneli T.C. Kimlik No giriniz." : "Pasaport numarası giriniz.");
+    return;
+  }
+  if (password !== passwordConfirm) {
+    showToast("Şifreler birbiriyle uyuşmuyor.");
+    return;
+  }
+  if ((state.users || []).some(u => u.username === username)) {
+    showToast("Bu kullanıcı adı ile kayıtlı bir hesap zaten var.");
+    return;
+  }
+
+  const duties = {
+    referee: Boolean(document.getElementById("regDutyReferee")?.checked),
+    clubRep: Boolean(document.getElementById("regDutyClubRep")?.checked),
+    provinceRep: Boolean(document.getElementById("regDutyProvinceRep")?.checked),
+    coach: Boolean(document.getElementById("regDutyCoach")?.checked)
+  };
+
+  if (!duties.referee && !duties.clubRep && !duties.provinceRep && !duties.coach) {
+    showToast("Görev bölümünde en az bir seçenek işaretlemelisiniz.");
+    return;
+  }
+
+  const newUser = {
+    username,
+    password,
+    name: `${firstName} ${lastName}`.trim(),
+    firstName,
+    lastName,
+    role: "user",
+    approved: false,
+    visaActive: false,
+    birthDate: document.getElementById("regBirthDate")?.value || "",
+    gender: document.getElementById("regGender")?.value || "Erkek",
+    education: document.getElementById("regEducation")?.value || "Lisans",
+    isCitizen: isTr,
+    tc: isTr ? tc : "",
+    passport: !isTr ? passport : "",
+    duties,
+    license: document.getElementById("regDegree")?.value || "Aday",
+    region: document.getElementById("regRegion")?.value || "",
+    coachRegion: document.getElementById("regCoachRegion")?.value || "",
+    coachDegree: document.getElementById("regCoachDegree")?.value || "",
+    phone: typeof formatTurkishPhone === "function"
+      ? formatTurkishPhone(document.getElementById("regPhone")?.value || "")
+      : (document.getElementById("regPhone")?.value || "").trim(),
+    email: (document.getElementById("regEmail")?.value || "").trim(),
+    city: document.getElementById("regAddrCity")?.value || "",
+    district: (document.getElementById("regAddrDistrict")?.value || "").trim(),
+    neighborhood: (document.getElementById("regAddrNeighborhood")?.value || "").trim(),
+    street: (document.getElementById("regAddrStreet")?.value || "").trim(),
+    building: (document.getElementById("regAddrBuilding")?.value || "").trim(),
+    permissions: { canApproveDocs: false },
+    languages: []
+  };
+
+  state.users.push(newUser);
+  state.currentUser = newUser.username;
+  window.activePortalTab = "profil";
+  saveState();
+  renderApp();
+  showToast("Başvurunuz alındı. Hesabınız MHK onayı bekliyor.");
+}
+
+function logout() {
+  state.currentUser = null;
+  window.activePortalTab = "profil";
+  saveState();
+  renderApp();
+  showToast("Çıkış yapıldı.");
+}
+
+function openForgotPasswordModal() {
+  document.getElementById("forgotPasswordModal")?.classList.add("open");
+}
+
+function closeForgotPasswordModal() {
+  document.getElementById("forgotPasswordModal")?.classList.remove("open");
+}
+
+function handleForgotPassword(e) {
+  e.preventDefault();
+  const idVal = (document.getElementById("forgotIdentifier")?.value || "").trim().toLowerCase();
+  const exists = (state.users || []).some(
+    u => u.username.toLowerCase() === idVal || (u.email || "").toLowerCase() === idVal
+  );
+  closeForgotPasswordModal();
+  showToast(
+    exists
+      ? "Kayıtlı hesap bulundu; şifre sıfırlama bağlantısı simüle edildi."
+      : "Girilen bilgiyle eşleşen hesap bulunamadı."
+  );
+}
+
+function openChangePasswordModal() {
+  document.getElementById("changePasswordModal")?.classList.add("open");
+}
+
+function closeChangePasswordModal() {
+  document.getElementById("changePasswordModal")?.classList.remove("open");
+}
+
+function handleChangePassword(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const currentPass = document.getElementById("currentPasswordInput")?.value || "";
+  const newPass = document.getElementById("newPasswordInput")?.value || "";
+  const confirmPass = document.getElementById("confirmNewPasswordInput")?.value || "";
+
+  if (user.password !== currentPass) {
+    showToast("Mevcut şifreniz hatalı.");
+    return;
+  }
+  if (newPass !== confirmPass) {
+    showToast("Yeni şifreler eşleşmiyor.");
+    return;
+  }
+
+  user.password = newPass;
+  saveState();
+  closeChangePasswordModal();
+  e.target.reset();
+  showToast("Şifreniz güncellendi.");
+}
+
 function renderNavTabs(user) {
   const nav = document.getElementById("mainNavTabs");
+  if (!nav) return;
 
   const commonTabs = [
     { id: "profil", label: "Profilim" },
@@ -68,42 +309,42 @@ function renderApp() {
   const portalApp = document.getElementById("portalApp");
 
   if (!user) {
-    authView.style.display = "block";
-    portalApp.style.display = "none";
-    syncRegDutyFields();
+    if (authView) authView.style.display = "block";
+    if (portalApp) portalApp.style.display = "none";
+    if (typeof syncRegDutyFields === "function") syncRegDutyFields();
     return;
   }
 
-  authView.style.display = "none";
-  portalApp.style.display = "block";
+  if (authView) authView.style.display = "none";
+  if (portalApp) portalApp.style.display = "block";
 
-  document.getElementById("currentUserName").textContent = user.name;
+  const nameEl = document.getElementById("currentUserName");
+  if (nameEl) nameEl.textContent = user.name;
+
   const badge = document.getElementById("currentUserRoleBadge");
-  if (user.role === "master") {
-    badge.textContent = "Master Hesap (TEF)";
-    badge.className = "role-badge role-master";
-  } else if (user.role === "mhk") {
-    badge.textContent = "MHK Yetkilisi";
-    badge.className = "role-badge role-mhk";
-  } else {
-    badge.textContent = user.approved ? `${user.license} Hakem` : "Onay Bekleyen Hakem";
-    badge.className = "role-badge role-user";
+  if (badge) {
+    badge.style.display = "none";
   }
 
-  document.getElementById("pendingAccountBanner").style.display =
-    (user.role === "user" && !user.approved) ? "block" : "none";
+  const pendingBanner = document.getElementById("pendingAccountBanner");
+  if (pendingBanner) {
+    pendingBanner.style.display = (user.role === "user" && !user.approved) ? "block" : "none";
+  }
 
   renderNavTabs(user);
-  renderMatches();
-  renderSeminars();
-  renderUserDocuments(user);
-  populateProfileForm(user);
+  if (typeof renderMatches === "function") renderMatches();
+  if (typeof renderSeminars === "function") renderSeminars();
+  if (typeof renderUserDocuments === "function") renderUserDocuments(user);
+  if (typeof populateProfileForm === "function") populateProfileForm(user);
 
   if (user.role === "mhk" || user.role === "master" || user.permissions?.canApproveDocs) {
-    renderMhkPanel();
+    if (typeof renderMhkPanel === "function") renderMhkPanel();
+    if (typeof renderMasterManageLists === "function") renderMasterManageLists();
   }
   if (user.role === "master") {
-    renderMasterPanel();
+    if (typeof renderMasterPanel === "function") renderMasterPanel();
+    if (typeof renderMasterUsersTable === "function") renderMasterUsersTable();
+    if (typeof renderMasterManageLists === "function") renderMasterManageLists();
   }
 }
 
