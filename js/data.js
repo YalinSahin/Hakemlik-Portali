@@ -1,4 +1,3 @@
-const STORAGE_KEY = "tef_referee_portal_state_v1";
 
 const TURKISH_CITIES = [
   "Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin",
