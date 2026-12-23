@@ -1,4 +1,3 @@
-const STORAGE_KEY = "tef_referee_portal_state_v1";
 
 function createDefaultState() {
   return {
