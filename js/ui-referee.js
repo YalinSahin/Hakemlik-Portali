@@ -1,3 +1,5 @@
+let pendingProfilePhotoDataUrl = null;
+
 function renderMatches() {
   const user = getCurrentUser();
   const container = document.getElementById("matchCardsContainer");
@@ -164,15 +166,80 @@ function renderUserDocuments(user) {
   }).join("");
 }
 
+function renderProfilePhotoPreview(dataUrl) {
+  const box = document.getElementById("profPhotoPreview");
+  if (!box) return;
+  if (dataUrl) {
+    box.innerHTML = `<img src="${dataUrl}" alt="Profil Resmi" />`;
+  } else {
+    box.textContent = "Resim Yok";
+  }
+}
+
+function handleProfilePhotoChange(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    pendingProfilePhotoDataUrl = reader.result;
+    renderProfilePhotoPreview(pendingProfilePhotoDataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+function syncDutyFields() {
+  const refChecked = document.getElementById("dutyReferee").checked;
+  const clubChecked = document.getElementById("dutyClubRep").checked;
+  const provChecked = document.getElementById("dutyProvinceRep").checked;
+  const coachChecked = document.getElementById("dutyCoach").checked;
+
+  document.getElementById("dutyRowReferee").classList.toggle("inactive", !refChecked);
+  document.getElementById("dutyRowClub").classList.toggle("inactive", !clubChecked);
+  document.getElementById("dutyRowProvince").classList.toggle("inactive", !provChecked);
+  document.getElementById("dutyRowCoach").classList.toggle("inactive", !coachChecked);
+
+  document.getElementById("profLicense").disabled = !refChecked;
+  document.getElementById("profRegion").disabled = !refChecked;
+
+  document.getElementById("coachRegion").disabled = !coachChecked;
+  document.getElementById("coachDegree").disabled = !coachChecked;
+}
+
 function populateProfileForm(user) {
-  document.getElementById("profName").value = user.name || "";
-  document.getElementById("profLicense").value = user.license || "Ulusal";
-  document.getElementById("profRegion").value = user.region || "";
+  const parts = (user.name || "").trim().split(/\s+/);
+  const defaultFirst = parts.length > 1 ? parts.slice(0, -1).join(" ") : (parts[0] || "");
+  const defaultLast = parts.length > 1 ? parts.slice(-1).join(" ") : "";
+
+  document.getElementById("profFirstName").value = user.firstName || defaultFirst;
+  document.getElementById("profLastName").value = user.lastName || defaultLast;
+
+  pendingProfilePhotoDataUrl = user.photoDataUrl || null;
+  renderProfilePhotoPreview(pendingProfilePhotoDataUrl);
+  const photoInput = document.getElementById("profPhotoInput");
+  if (photoInput) photoInput.value = "";
+
   document.getElementById("profBirthDate").value = user.birthDate || "";
   document.getElementById("profGender").value = user.gender || "Erkek";
   document.getElementById("profEducation").value = user.education || "Lisans";
   document.getElementById("profPhone").value = user.phone || "";
   document.getElementById("profEmail").value = user.email || "";
+
+  const duties = user.duties || {
+    referee: user.role === "user" || Boolean(user.license),
+    clubRep: false,
+    provinceRep: false,
+    coach: false
+  };
+  document.getElementById("dutyReferee").checked = Boolean(duties.referee);
+  document.getElementById("dutyClubRep").checked = Boolean(duties.clubRep);
+  document.getElementById("dutyProvinceRep").checked = Boolean(duties.provinceRep);
+  document.getElementById("dutyCoach").checked = Boolean(duties.coach);
+
+  document.getElementById("profLicense").value = user.license || "Ulusal";
+  document.getElementById("profRegion").value = user.region || "";
+  document.getElementById("coachRegion").value = user.coachRegion || user.region || "";
+  document.getElementById("coachDegree").value = user.coachDegree || "";
+  syncDutyFields();
 
   const isCitizen = user.isCitizen !== false;
   document.getElementById("profIsCitizen").checked = isCitizen;
@@ -198,15 +265,39 @@ function populateProfileForm(user) {
 function saveProfile(e) {
   e.preventDefault();
   const user = getCurrentUser();
+  const firstName = document.getElementById("profFirstName").value.trim();
+  const lastName = document.getElementById("profLastName").value.trim();
   const isCitizen = document.getElementById("profIsCitizen").checked;
-  user.name = document.getElementById("profName").value.trim();
-  user.license = document.getElementById("profLicense").value;
-  user.region = document.getElementById("profRegion").value;
+
+  user.firstName = firstName;
+  user.lastName = lastName;
+  user.name = `${firstName} ${lastName}`.trim();
+  if (pendingProfilePhotoDataUrl) {
+    user.photoDataUrl = pendingProfilePhotoDataUrl;
+  }
+
   user.birthDate = document.getElementById("profBirthDate").value;
   user.gender = document.getElementById("profGender").value;
   user.education = document.getElementById("profEducation").value;
   user.phone = document.getElementById("profPhone").value.trim();
   user.email = document.getElementById("profEmail").value.trim();
+
+  const duties = {
+    referee: document.getElementById("dutyReferee").checked,
+    clubRep: document.getElementById("dutyClubRep").checked,
+    provinceRep: document.getElementById("dutyProvinceRep").checked,
+    coach: document.getElementById("dutyCoach").checked
+  };
+  user.duties = duties;
+
+  if (duties.referee) {
+    user.license = document.getElementById("profLicense").value;
+    user.region = document.getElementById("profRegion").value;
+  }
+  if (duties.coach) {
+    user.coachRegion = document.getElementById("coachRegion").value;
+    user.coachDegree = document.getElementById("coachDegree").value;
+  }
 
   user.isCitizen = isCitizen;
   user.tc = isCitizen ? document.getElementById("profTc").value.trim() : "";
