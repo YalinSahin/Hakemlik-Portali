@@ -1,11 +1,35 @@
 let pendingProfilePhotoDataUrl = null;
 
+const REQUIRED_VISA_DOCS = [
+  "Vize Yenileme Dekontu",
+  "Sağlık Raporu",
+  "Adli Sicil Kaydı"
+];
+
 const COMMON_LANGUAGES = [
   "Türkçe", "İngilizce", "Fransızca", "Almanca", "İtalyanca",
   "İspanyolca", "Rusça", "Arapça", "Diğer"
 ];
 
 const LANGUAGE_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2", "Ana Dil"];
+
+function syncDateFromPicker(pickerEl, targetInputId) {
+  if (!pickerEl || !pickerEl.value) return;
+  const target = document.getElementById(targetInputId);
+  if (!target) return;
+  const [y, m, d] = pickerEl.value.split("-");
+  target.value = `${d}.${m}.${y}`;
+}
+
+function syncUserVisaFromDocs(username) {
+  const user = (state.users || []).find(u => u.username === username);
+  if (!user) return;
+  const docs = (state.documents || []).filter(d => d.username === username);
+  const allApproved = REQUIRED_VISA_DOCS.every(reqType =>
+    docs.some(d => d.type === reqType && d.status === "Onaylandı")
+  );
+  user.visaActive = Boolean(allApproved);
+}
 
 function formatTurkishPhone(rawValue) {
   const digits = String(rawValue || "").replace(/\D/g, "").slice(0, 11);
@@ -73,8 +97,7 @@ function collectLanguageRows() {
   const container = document.getElementById("profLanguagesContainer");
   if (!container) return [];
 
-  const rows = Array.from(container.querySelectorAll(".lang-row"));
-  return rows
+  return Array.from(container.querySelectorAll(".lang-row"))
     .map(row => ({
       language: row.querySelector(".prof-lang-name")?.value || "",
       level: row.querySelector(".prof-lang-level")?.value || ""
@@ -87,8 +110,9 @@ function renderMatches() {
   const container = document.getElementById("matchCardsContainer");
   if (!container || !user) return;
 
-  container.innerHTML = state.matches.map(m => {
-    const applied = m.applicants.includes(user.username);
+  const visibleMatches = (state.matches || []).filter(m => !m.cancelled);
+  container.innerHTML = visibleMatches.map(m => {
+    const applied = (m.applicants || []).includes(user.username);
     const approved = (m.approvedApplicants || []).includes(user.username);
     return `
       <div class="match-card">
@@ -105,7 +129,7 @@ function renderMatches() {
         </button>
       </div>
     `;
-  }).join("");
+  }).join("") || `<div class="card-box portal-subtitle">Aktif müsabaka bulunmuyor.</div>`;
 }
 
 function toggleMatchApply(matchId) {
@@ -118,7 +142,7 @@ function toggleMatchApply(matchId) {
   }
 
   const match = state.matches.find(m => m.id === matchId);
-  if (!match) return;
+  if (!match || match.cancelled) return;
 
   const idx = match.applicants.indexOf(user.username);
   if (idx > -1) {
@@ -145,7 +169,7 @@ function renderSeminars() {
   const container = document.getElementById("seminarCardsContainer");
   if (!container || !user) return;
 
-  const list = state.seminars || [];
+  const list = (state.seminars || []).filter(s => !s.cancelled);
   if (!list.length) {
     container.innerHTML = `<div class="card-box portal-subtitle">Şu anda açık seminer bulunmuyor.</div>`;
     return;
@@ -160,7 +184,7 @@ function renderSeminars() {
           <div class="match-title">${s.title} ${approved ? '<span class="status-pill st-ok">Kayıt Onaylandı</span>' : ""}</div>
           <div class="match-meta">
             <span>📅 ${s.date}</span>
-            <span>💻 ${s.format}</span>
+            <span>📍 ${s.city || s.format || "-"}</span>
             <span class="tag">${s.scope}</span>
           </div>
         </div>
@@ -182,7 +206,7 @@ function toggleSeminarApply(seminarId) {
   }
 
   const sem = (state.seminars || []).find(s => s.id === seminarId);
-  if (!sem) return;
+  if (!sem || sem.cancelled) return;
 
   sem.applicants = sem.applicants || [];
   const idx = sem.applicants.indexOf(user.username);
@@ -299,21 +323,28 @@ function uploadDocument(e) {
   };
 
   state.documents.unshift(newDoc);
+  syncUserVisaFromDocs(user.username);
   saveState();
   fileInput.value = "";
   renderUserDocuments(user);
+  if (typeof renderMhkPanel === "function" && user.role !== "user") {
+    renderMhkPanel();
+  }
   showToast("Belgeniz gönderildi ve MHK ekranına iletildi.");
 }
 
 function renderUserDocuments(user) {
+  syncUserVisaFromDocs(user.username);
+  const refreshedUser = (state.users || []).find(u => u.username === user.username) || user;
+
   const licenseEl = document.getElementById("userLicenseDisplay");
   if (licenseEl) {
-    licenseEl.textContent = user.license ? `${user.license} hakem` : "Belirtilmemiş";
+    licenseEl.textContent = refreshedUser.license ? `${refreshedUser.license} hakem` : "Belirtilmemiş";
   }
 
   const visaEl = document.getElementById("userVisaStatusDisplay");
   if (visaEl) {
-    if (user.visaActive) {
+    if (refreshedUser.visaActive) {
       visaEl.textContent = "VİZELİ";
       visaEl.className = "visa-status-active";
     } else {
@@ -325,7 +356,7 @@ function renderUserDocuments(user) {
   const tbody = document.getElementById("userDocsTableBody");
   if (!tbody) return;
 
-  const myDocs = state.documents.filter(d => d.username === user.username);
+  const myDocs = state.documents.filter(d => d.username === refreshedUser.username);
   if (!myDocs.length) {
     tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Henüz gönderilmiş belgeniz bulunmuyor.</td></tr>`;
     return;
@@ -348,17 +379,12 @@ function renderUserDocuments(user) {
 function renderProfilePhotoPreview(dataUrl) {
   const box = document.getElementById("profPhotoPreview");
   if (!box) return;
-  if (dataUrl) {
-    box.innerHTML = `<img src="${dataUrl}" alt="Profil Resmi" />`;
-  } else {
-    box.textContent = "Resim Yok";
-  }
+  box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="Profil Resmi" />` : "Resim Yok";
 }
 
 function handleProfilePhotoChange(e) {
   const file = e && e.target && e.target.files && e.target.files[0];
   if (!file) return;
-
   const reader = new FileReader();
   reader.onload = () => {
     pendingProfilePhotoDataUrl = reader.result;
@@ -394,25 +420,13 @@ function syncDutyFields() {
 
   const licenseEl = document.getElementById("profLicense");
   const regionEl = document.getElementById("profRegion");
-  if (licenseEl) {
-    licenseEl.disabled = !refChecked;
-    licenseEl.required = refChecked;
-  }
-  if (regionEl) {
-    regionEl.disabled = !refChecked;
-    regionEl.required = refChecked;
-  }
+  if (licenseEl) { licenseEl.disabled = !refChecked; licenseEl.required = refChecked; }
+  if (regionEl) { regionEl.disabled = !refChecked; regionEl.required = refChecked; }
 
   const coachRegionEl = document.getElementById("coachRegion");
   const coachDegreeEl = document.getElementById("coachDegree");
-  if (coachRegionEl) {
-    coachRegionEl.disabled = !coachChecked;
-    coachRegionEl.required = coachChecked;
-  }
-  if (coachDegreeEl) {
-    coachDegreeEl.disabled = !coachChecked;
-    coachDegreeEl.required = coachChecked;
-  }
+  if (coachRegionEl) { coachRegionEl.disabled = !coachChecked; coachRegionEl.required = coachChecked; }
+  if (coachDegreeEl) { coachDegreeEl.disabled = !coachChecked; coachDegreeEl.required = coachChecked; }
 }
 
 function bindProfileEvents() {
@@ -459,10 +473,8 @@ function populateProfileForm(user) {
   const photoInput = document.getElementById("profPhotoInput");
   if (photoInput) photoInput.value = "";
 
-  const setVal = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.value = val;
-  };
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
 
   setVal("profBirthDate", user.birthDate || "");
   setVal("profGender", user.gender || "Erkek");
@@ -475,11 +487,6 @@ function populateProfileForm(user) {
     clubRep: false,
     provinceRep: false,
     coach: false
-  };
-
-  const setChk = (id, val) => {
-    const el = document.getElementById(id);
-    if (el) el.checked = Boolean(val);
   };
 
   setChk("dutyReferee", duties.referee);
@@ -526,8 +533,7 @@ function saveProfile(e) {
   if (!user) return;
 
   const formattedPhone = formatTurkishPhone(document.getElementById("profPhone")?.value || "");
-  const phoneDigits = formattedPhone.replace(/\D/g, "");
-  if (phoneDigits.length !== 11) {
+  if (formattedPhone.replace(/\D/g, "").length !== 11) {
     showToast("Telefon numarası 11 haneli olmalıdır (örn: 0533 414 96 51).");
     return;
   }
@@ -535,15 +541,8 @@ function saveProfile(e) {
   const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
   const tcVal = (document.getElementById("profTc")?.value || "").trim();
   const passportVal = (document.getElementById("profPassport")?.value || "").trim();
-
-  if (isCitizen && !tcVal) {
-    showToast("T.C. Kimlik Numarası zorunludur.");
-    return;
-  }
-  if (!isCitizen && !passportVal) {
-    showToast("Pasaport Numarası zorunludur.");
-    return;
-  }
+  if (isCitizen && !tcVal) { showToast("T.C. Kimlik Numarası zorunludur."); return; }
+  if (!isCitizen && !passportVal) { showToast("Pasaport Numarası zorunludur."); return; }
 
   const duties = {
     referee: Boolean(document.getElementById("dutyReferee")?.checked),
@@ -551,7 +550,6 @@ function saveProfile(e) {
     provinceRep: Boolean(document.getElementById("dutyProvinceRep")?.checked),
     coach: Boolean(document.getElementById("dutyCoach")?.checked)
   };
-
   if (!duties.referee && !duties.clubRep && !duties.provinceRep && !duties.coach) {
     showToast("Görev bölümünde en az bir seçenek işaretlemelisiniz.");
     return;
@@ -588,27 +586,17 @@ function saveProfile(e) {
   user.firstName = firstName;
   user.lastName = lastName;
   user.name = `${firstName} ${lastName}`.trim();
-
-  if (pendingProfilePhotoDataUrl) {
-    user.photoDataUrl = pendingProfilePhotoDataUrl;
-  }
+  if (pendingProfilePhotoDataUrl) user.photoDataUrl = pendingProfilePhotoDataUrl;
 
   user.birthDate = document.getElementById("profBirthDate")?.value || "";
   user.gender = document.getElementById("profGender")?.value || "Erkek";
   user.education = document.getElementById("profEducation")?.value || "Lisans";
   user.phone = formattedPhone;
   user.email = (document.getElementById("profEmail")?.value || "").trim();
-
   user.duties = duties;
 
-  if (duties.referee) {
-    user.license = profLicense;
-    user.region = profRegion;
-  }
-  if (duties.coach) {
-    user.coachRegion = coachRegion;
-    user.coachDegree = coachDegree;
-  }
+  if (duties.referee) { user.license = profLicense; user.region = profRegion; }
+  if (duties.coach) { user.coachRegion = coachRegion; user.coachDegree = coachDegree; }
 
   user.isCitizen = isCitizen;
   user.tc = isCitizen ? tcVal : "";
