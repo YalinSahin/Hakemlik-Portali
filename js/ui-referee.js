@@ -285,6 +285,14 @@ function handleProfilePhotoChange(e) {
   reader.readAsDataURL(file);
 }
 
+function syncProfileIdentityRequired() {
+  const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
+  const tcEl = document.getElementById("profTc");
+  const passportEl = document.getElementById("profPassport");
+  if (tcEl) tcEl.required = isCitizen;
+  if (passportEl) passportEl.required = !isCitizen;
+}
+
 function syncDutyFields() {
   const refEl = document.getElementById("dutyReferee");
   const clubEl = document.getElementById("dutyClubRep");
@@ -302,15 +310,27 @@ function syncDutyFields() {
   document.getElementById("dutyRowProvince")?.classList.toggle("inactive", !provChecked);
   document.getElementById("dutyRowCoach")?.classList.toggle("inactive", !coachChecked);
 
-  ["profLicense", "profRegion"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = !refChecked;
-  });
+  const licenseEl = document.getElementById("profLicense");
+  const regionEl = document.getElementById("profRegion");
+  if (licenseEl) {
+    licenseEl.disabled = !refChecked;
+    licenseEl.required = refChecked;
+  }
+  if (regionEl) {
+    regionEl.disabled = !refChecked;
+    regionEl.required = refChecked;
+  }
 
-  ["coachRegion", "coachDegree"].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.disabled = !coachChecked;
-  });
+  const coachRegionEl = document.getElementById("coachRegion");
+  const coachDegreeEl = document.getElementById("coachDegree");
+  if (coachRegionEl) {
+    coachRegionEl.disabled = !coachChecked;
+    coachRegionEl.required = coachChecked;
+  }
+  if (coachDegreeEl) {
+    coachDegreeEl.disabled = !coachChecked;
+    coachDegreeEl.required = coachChecked;
+  }
 }
 
 function bindProfileEvents() {
@@ -318,6 +338,12 @@ function bindProfileEvents() {
   if (photoInput && !photoInput.dataset.bound) {
     photoInput.addEventListener("change", handleProfilePhotoChange);
     photoInput.dataset.bound = "1";
+  }
+
+  const citizenEl = document.getElementById("profIsCitizen");
+  if (citizenEl && !citizenEl.dataset.requiredBound) {
+    citizenEl.addEventListener("change", syncProfileIdentityRequired);
+    citizenEl.dataset.requiredBound = "1";
   }
 
   ["dutyReferee", "dutyClubRep", "dutyProvinceRep", "dutyCoach"].forEach(id => {
@@ -401,6 +427,7 @@ function populateProfileForm(user) {
   setVal("profBlood", user.blood || "");
 
   bindProfileEvents();
+  syncProfileIdentityRequired();
   syncDutyFields();
 }
 
@@ -409,9 +436,52 @@ function saveProfile(e) {
   const user = getCurrentUser();
   if (!user) return;
 
+  const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
+  const tcVal = (document.getElementById("profTc")?.value || "").trim();
+  const passportVal = (document.getElementById("profPassport")?.value || "").trim();
+
+  if (isCitizen && !tcVal) {
+    showToast("T.C. Kimlik Numarası zorunludur.");
+    return;
+  }
+  if (!isCitizen && !passportVal) {
+    showToast("Pasaport Numarası zorunludur.");
+    return;
+  }
+
+  const duties = {
+    referee: Boolean(document.getElementById("dutyReferee")?.checked),
+    clubRep: Boolean(document.getElementById("dutyClubRep")?.checked),
+    provinceRep: Boolean(document.getElementById("dutyProvinceRep")?.checked),
+    coach: Boolean(document.getElementById("dutyCoach")?.checked)
+  };
+
+  if (!duties.referee && !duties.clubRep && !duties.provinceRep && !duties.coach) {
+    showToast("Görev bölümünde en az bir seçenek işaretlemelisiniz.");
+    return;
+  }
+
+  const profLicense = document.getElementById("profLicense")?.value || "";
+  const profRegion = document.getElementById("profRegion")?.value || "";
+  if (duties.referee && (!profLicense || !profRegion)) {
+    showToast("Hakem seçiliyse Hakemlik Derecesi ve Bölgesi zorunludur.");
+    return;
+  }
+
+  const coachRegion = document.getElementById("coachRegion")?.value || "";
+  const coachDegree = document.getElementById("coachDegree")?.value || "";
+  if (duties.coach && (!coachRegion || !coachDegree)) {
+    showToast("Antrenör seçiliyse Bölgesi ve Derecesi zorunludur.");
+    return;
+  }
+
+  if (!Boolean(document.getElementById("profKvkkApproved")?.checked)) {
+    showToast("KVKK onay kutusunu işaretlemelisiniz.");
+    return;
+  }
+
   const firstName = (document.getElementById("profFirstName")?.value || "").trim();
   const lastName = (document.getElementById("profLastName")?.value || "").trim();
-  const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
 
   user.firstName = firstName;
   user.lastName = lastName;
@@ -427,26 +497,20 @@ function saveProfile(e) {
   user.phone = (document.getElementById("profPhone")?.value || "").trim();
   user.email = (document.getElementById("profEmail")?.value || "").trim();
 
-  const duties = {
-    referee: Boolean(document.getElementById("dutyReferee")?.checked),
-    clubRep: Boolean(document.getElementById("dutyClubRep")?.checked),
-    provinceRep: Boolean(document.getElementById("dutyProvinceRep")?.checked),
-    coach: Boolean(document.getElementById("dutyCoach")?.checked)
-  };
   user.duties = duties;
 
   if (duties.referee) {
-    user.license = document.getElementById("profLicense")?.value || "Ulusal";
-    user.region = document.getElementById("profRegion")?.value || "";
+    user.license = profLicense;
+    user.region = profRegion;
   }
   if (duties.coach) {
-    user.coachRegion = document.getElementById("coachRegion")?.value || "";
-    user.coachDegree = document.getElementById("coachDegree")?.value || "";
+    user.coachRegion = coachRegion;
+    user.coachDegree = coachDegree;
   }
 
   user.isCitizen = isCitizen;
-  user.tc = isCitizen ? (document.getElementById("profTc")?.value || "").trim() : "";
-  user.passport = !isCitizen ? (document.getElementById("profPassport")?.value || "").trim() : "";
+  user.tc = isCitizen ? tcVal : "";
+  user.passport = !isCitizen ? passportVal : "";
 
   user.city = document.getElementById("profCity")?.value || "";
   user.district = (document.getElementById("profDistrict")?.value || "").trim();
