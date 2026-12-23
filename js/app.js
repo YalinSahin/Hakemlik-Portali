@@ -9,30 +9,50 @@ function populateCityDropdowns() {
 
 function renderNavTabs(user) {
   const nav = document.getElementById("mainNavTabs");
-  const tabs = [
-    { id: "musabakalar", label: "Müsabaka Listesi" },
-    { id: "evraklar", label: "Vize & Evraklar" },
+
+  const commonTabs = [
     { id: "profil", label: "Profilim" },
+    { id: "evraklar", label: "Vize & Evraklar" }
+  ];
+
+  const otherTabs = [
+    { id: "musabakalar", label: "Müsabaka Listesi" },
     { id: "kayitlar", label: "Kayıtlar" }
   ];
 
   if (user.role === "mhk" || user.role === "master" || user.permissions?.canApproveDocs) {
-    tabs.push({ id: "mhk-panel", label: "⚖️ MHK Onay Merkezi" });
+    otherTabs.push({ id: "mhk-panel", label: "⚖️ MHK Onay Merkezi" });
   }
   if (user.role === "master") {
-    tabs.push({ id: "master-panel", label: "👑 Master Yetki Yönetimi" });
+    otherTabs.push({ id: "master-panel", label: "👑 Master Yetki Yönetimi" });
   }
 
-  let html = tabs.map((t, i) =>
-    `<button class="tab-btn ${i === 0 ? "active" : ""}" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
-  ).join("");
-  html += `<button class="tab-btn logout-btn" onclick="logout()">Çıkış</button>`;
-  nav.innerHTML = html;
+  const allTabs = [...commonTabs, ...otherTabs];
 
-  switchTab(tabs[0].id);
+  const commonHtml = commonTabs.map(t =>
+    `<button class="tab-btn" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
+  ).join("");
+
+  const otherHtml = otherTabs.map(t =>
+    `<button class="tab-btn" data-tab="${t.id}" onclick="switchTab('${t.id}')">${t.label}</button>`
+  ).join("");
+
+  nav.innerHTML = `
+    ${commonHtml}
+    <span class="nav-divider" aria-hidden="true">|</span>
+    ${otherHtml}
+    <button class="tab-btn logout-btn" onclick="logout()">Çıkış</button>
+  `;
+
+  const activeTab = allTabs.some(t => t.id === window.activePortalTab)
+    ? window.activePortalTab
+    : commonTabs[0].id;
+
+  switchTab(activeTab);
 }
 
 function switchTab(tabId) {
+  window.activePortalTab = tabId;
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".tab-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.tab === tabId);
