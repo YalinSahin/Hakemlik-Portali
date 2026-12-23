@@ -883,3 +883,48 @@ table.data-table th {
     grid-column: 1 / -1;
   }
 }
+
+.languages-row-section {
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+.languages-row-top {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.languages-row-label {
+  margin: 0;
+  padding-top: 9px;
+  white-space: nowrap;
+}
+
+.languages-row-top #profLanguagesContainer {
+  width: 100%;
+}
+
+.languages-row-top .lang-row {
+  grid-template-columns: minmax(150px, 1fr) minmax(140px, 1fr) 34px;
+  margin-bottom: 8px;
+}
+
+.languages-row-top .lang-row:last-child {
+  margin-bottom: 0;
+}
+
+.languages-add-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .languages-row-top {
+    grid-template-columns: 1fr;
+  }
+
+  .languages-row-label {
+    padding-top: 0;
+  }
+}
