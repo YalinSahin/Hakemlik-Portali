@@ -3,6 +3,8 @@ let pendingProfilePhotoDataUrl = null;
 function renderMatches() {
   const user = getCurrentUser();
   const container = document.getElementById("matchCardsContainer");
+  if (!container || !user) return;
+
   container.innerHTML = state.matches.map(m => {
     const applied = m.applicants.includes(user.username);
     const approved = (m.approvedApplicants || []).includes(user.username);
@@ -26,12 +28,16 @@ function renderMatches() {
 
 function toggleMatchApply(matchId) {
   const user = getCurrentUser();
+  if (!user) return;
+
   if (user.role === "user" && !user.approved) {
     showToast("Hesabınız MHK tarafından onaylanmadan başvuru yapamazsınız.");
     return;
   }
+
   const match = state.matches.find(m => m.id === matchId);
   if (!match) return;
+
   const idx = match.applicants.indexOf(user.username);
   if (idx > -1) {
     match.applicants.splice(idx, 1);
@@ -41,23 +47,28 @@ function toggleMatchApply(matchId) {
     match.applicants.push(user.username);
     showToast(`"${match.title}" için görev başvurunuz alındı.`);
   }
+
   saveState();
   renderMatches();
-  if (document.getElementById("tab-takvim-matris").classList.contains("active")) {
+  if (document.getElementById("tab-takvim-matris")?.classList.contains("active")) {
     buildSeasonMatrix();
   }
-  if (user.role !== "user") renderMhkPanel();
+  if (user.role !== "user" && typeof renderMhkPanel === "function") {
+    renderMhkPanel();
+  }
 }
 
 function openSeasonMatrix() {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-  document.getElementById("tab-takvim-matris").classList.add("active");
+  document.getElementById("tab-takvim-matris")?.classList.add("active");
   buildSeasonMatrix();
 }
 
 function buildSeasonMatrix() {
   const user = getCurrentUser();
   const table = document.getElementById("seasonMatrixTable");
+  if (!table || !user) return;
+
   let html = `<thead><tr><th rowspan="2" class="th-corner">Hafta Sonu</th>`;
   WEAPONS.forEach((w, idx) => {
     html += `<th colspan="${AGE_GROUPS.length}" class="${w.headerClass} ${idx > 0 ? "weapon-divider-left" : ""}">${w.label}</th>`;
@@ -92,6 +103,8 @@ function buildSeasonMatrix() {
   table.innerHTML = html;
 
   const btn = document.getElementById("matrixApplyBtn");
+  if (!btn) return;
+
   if (selectedCellKey && MATRIX_EVENTS[selectedCellKey]) {
     const [weekend, weapon, age] = selectedCellKey.split("|");
     const ev = MATRIX_EVENTS[selectedCellKey];
@@ -117,7 +130,8 @@ function uploadDocument(e) {
   e.preventDefault();
   const user = getCurrentUser();
   const fileInput = document.getElementById("docFileInput");
-  if (!fileInput.files.length) return;
+  if (!user || !fileInput || !fileInput.files.length) return;
+
   const newDoc = {
     id: "doc-" + Date.now(),
     username: user.username,
@@ -128,6 +142,7 @@ function uploadDocument(e) {
     status: "İnceleniyor",
     note: "MHK incelemesi bekleniyor."
   };
+
   state.documents.unshift(newDoc);
   saveState();
   fileInput.value = "";
@@ -136,22 +151,31 @@ function uploadDocument(e) {
 }
 
 function renderUserDocuments(user) {
-  document.getElementById("userLicenseDisplay").textContent = user.license ? `${user.license} hakem` : "Belirtilmemiş";
+  const licenseEl = document.getElementById("userLicenseDisplay");
+  if (licenseEl) {
+    licenseEl.textContent = user.license ? `${user.license} hakem` : "Belirtilmemiş";
+  }
+
   const visaEl = document.getElementById("userVisaStatusDisplay");
-  if (user.visaActive) {
-    visaEl.textContent = "VİZELİ";
-    visaEl.className = "visa-status-active";
-  } else {
-    visaEl.textContent = "VİZESİZ";
-    visaEl.className = "visa-status-inactive";
+  if (visaEl) {
+    if (user.visaActive) {
+      visaEl.textContent = "VİZELİ";
+      visaEl.className = "visa-status-active";
+    } else {
+      visaEl.textContent = "VİZESİZ";
+      visaEl.className = "visa-status-inactive";
+    }
   }
 
   const tbody = document.getElementById("userDocsTableBody");
+  if (!tbody) return;
+
   const myDocs = state.documents.filter(d => d.username === user.username);
   if (!myDocs.length) {
     tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Henüz gönderilmiş belgeniz bulunmuyor.</td></tr>`;
     return;
   }
+
   tbody.innerHTML = myDocs.map(d => {
     const cls = d.status === "Onaylandı" ? "st-ok" : (d.status === "Reddedildi" ? "st-reject" : "st-wait");
     return `
@@ -177,8 +201,9 @@ function renderProfilePhotoPreview(dataUrl) {
 }
 
 function handleProfilePhotoChange(e) {
-  const file = e.target.files && e.target.files[0];
+  const file = e && e.target && e.target.files && e.target.files[0];
   if (!file) return;
+
   const reader = new FileReader();
   reader.onload = () => {
     pendingProfilePhotoDataUrl = reader.result;
@@ -188,21 +213,47 @@ function handleProfilePhotoChange(e) {
 }
 
 function syncDutyFields() {
-  const refChecked = document.getElementById("dutyReferee").checked;
-  const clubChecked = document.getElementById("dutyClubRep").checked;
-  const provChecked = document.getElementById("dutyProvinceRep").checked;
-  const coachChecked = document.getElementById("dutyCoach").checked;
+  const refEl = document.getElementById("dutyReferee");
+  const clubEl = document.getElementById("dutyClubRep");
+  const provEl = document.getElementById("dutyProvinceRep");
+  const coachEl = document.getElementById("dutyCoach");
+  if (!refEl || !coachEl) return;
 
-  document.getElementById("dutyRowReferee").classList.toggle("inactive", !refChecked);
-  document.getElementById("dutyRowClub").classList.toggle("inactive", !clubChecked);
-  document.getElementById("dutyRowProvince").classList.toggle("inactive", !provChecked);
-  document.getElementById("dutyRowCoach").classList.toggle("inactive", !coachChecked);
+  const refChecked = refEl.checked;
+  const clubChecked = clubEl ? clubEl.checked : false;
+  const provChecked = provEl ? provEl.checked : false;
+  const coachChecked = coachEl.checked;
 
-  document.getElementById("profLicense").disabled = !refChecked;
-  document.getElementById("profRegion").disabled = !refChecked;
+  document.getElementById("dutyRowReferee")?.classList.toggle("inactive", !refChecked);
+  document.getElementById("dutyRowClub")?.classList.toggle("inactive", !clubChecked);
+  document.getElementById("dutyRowProvince")?.classList.toggle("inactive", !provChecked);
+  document.getElementById("dutyRowCoach")?.classList.toggle("inactive", !coachChecked);
 
-  document.getElementById("coachRegion").disabled = !coachChecked;
-  document.getElementById("coachDegree").disabled = !coachChecked;
+  ["profLicense", "profRegion"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !refChecked;
+  });
+
+  ["coachRegion", "coachDegree"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !coachChecked;
+  });
+}
+
+function bindProfileEvents() {
+  const photoInput = document.getElementById("profPhotoInput");
+  if (photoInput && !photoInput.dataset.bound) {
+    photoInput.addEventListener("change", handleProfilePhotoChange);
+    photoInput.dataset.bound = "1";
+  }
+
+  ["dutyReferee", "dutyClubRep", "dutyProvinceRep", "dutyCoach"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.dataset.bound) {
+      el.addEventListener("change", syncDutyFields);
+      el.dataset.bound = "1";
+    }
+  });
 }
 
 function populateProfileForm(user) {
@@ -210,19 +261,27 @@ function populateProfileForm(user) {
   const defaultFirst = parts.length > 1 ? parts.slice(0, -1).join(" ") : (parts[0] || "");
   const defaultLast = parts.length > 1 ? parts.slice(-1).join(" ") : "";
 
-  document.getElementById("profFirstName").value = user.firstName || defaultFirst;
-  document.getElementById("profLastName").value = user.lastName || defaultLast;
+  const firstEl = document.getElementById("profFirstName");
+  const lastEl = document.getElementById("profLastName");
+  if (firstEl) firstEl.value = user.firstName || defaultFirst;
+  if (lastEl) lastEl.value = user.lastName || defaultLast;
 
   pendingProfilePhotoDataUrl = user.photoDataUrl || null;
   renderProfilePhotoPreview(pendingProfilePhotoDataUrl);
+
   const photoInput = document.getElementById("profPhotoInput");
   if (photoInput) photoInput.value = "";
 
-  document.getElementById("profBirthDate").value = user.birthDate || "";
-  document.getElementById("profGender").value = user.gender || "Erkek";
-  document.getElementById("profEducation").value = user.education || "Lisans";
-  document.getElementById("profPhone").value = user.phone || "";
-  document.getElementById("profEmail").value = user.email || "";
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+
+  setVal("profBirthDate", user.birthDate || "");
+  setVal("profGender", user.gender || "Erkek");
+  setVal("profEducation", user.education || "Lisans");
+  setVal("profPhone", user.phone || "");
+  setVal("profEmail", user.email || "");
 
   const duties = user.duties || {
     referee: user.role === "user" || Boolean(user.license),
@@ -230,95 +289,110 @@ function populateProfileForm(user) {
     provinceRep: false,
     coach: false
   };
-  document.getElementById("dutyReferee").checked = Boolean(duties.referee);
-  document.getElementById("dutyClubRep").checked = Boolean(duties.clubRep);
-  document.getElementById("dutyProvinceRep").checked = Boolean(duties.provinceRep);
-  document.getElementById("dutyCoach").checked = Boolean(duties.coach);
 
-  document.getElementById("profLicense").value = user.license || "Ulusal";
-  document.getElementById("profRegion").value = user.region || "";
-  document.getElementById("coachRegion").value = user.coachRegion || user.region || "";
-  document.getElementById("coachDegree").value = user.coachDegree || "";
-  syncDutyFields();
+  const setChk = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = Boolean(val);
+  };
+
+  setChk("dutyReferee", duties.referee);
+  setChk("dutyClubRep", duties.clubRep);
+  setChk("dutyProvinceRep", duties.provinceRep);
+  setChk("dutyCoach", duties.coach);
+
+  setVal("profLicense", user.license || "Ulusal");
+  setVal("profRegion", user.region || "");
+  setVal("coachRegion", user.coachRegion || user.region || "");
+  setVal("coachDegree", user.coachDegree || "");
 
   const isCitizen = user.isCitizen !== false;
-  document.getElementById("profIsCitizen").checked = isCitizen;
-  toggleIdentityInput("profIsCitizen", "profTcGroup", "profPassportGroup");
-  document.getElementById("profTc").value = user.tc || "";
-  document.getElementById("profPassport").value = user.passport || "";
+  setChk("profIsCitizen", isCitizen);
+  if (typeof toggleIdentityInput === "function") {
+    toggleIdentityInput("profIsCitizen", "profTcGroup", "profPassportGroup");
+  }
+  setVal("profTc", user.tc || "");
+  setVal("profPassport", user.passport || "");
 
-  document.getElementById("profCity").value = user.city || user.region || "";
-  document.getElementById("profDistrict").value = user.district || "";
-  document.getElementById("profNeighborhood").value = user.neighborhood || "";
-  document.getElementById("profStreet").value = user.street || "";
-  document.getElementById("profBuilding").value = user.building || "";
+  setVal("profCity", user.city || user.region || "");
+  setVal("profDistrict", user.district || "");
+  setVal("profNeighborhood", user.neighborhood || "");
+  setVal("profStreet", user.street || "");
+  setVal("profBuilding", user.building || "");
 
-  document.getElementById("profBank").value = user.bank || "";
-  document.getElementById("profIban").value = user.iban || "";
-  document.getElementById("profKvkkApproved").checked = Boolean(user.kvkkApproved);
+  setVal("profBank", user.bank || "");
+  setVal("profIban", user.iban || "");
+  setChk("profKvkkApproved", user.kvkkApproved);
 
-  document.getElementById("profHeight").value = user.height || "";
-  document.getElementById("profWeight").value = user.weight || "";
-  document.getElementById("profBlood").value = user.blood || "";
+  setVal("profHeight", user.height || "");
+  setVal("profWeight", user.weight || "");
+  setVal("profBlood", user.blood || "");
+
+  bindProfileEvents();
+  syncDutyFields();
 }
 
 function saveProfile(e) {
   e.preventDefault();
   const user = getCurrentUser();
-  const firstName = document.getElementById("profFirstName").value.trim();
-  const lastName = document.getElementById("profLastName").value.trim();
-  const isCitizen = document.getElementById("profIsCitizen").checked;
+  if (!user) return;
+
+  const firstName = (document.getElementById("profFirstName")?.value || "").trim();
+  const lastName = (document.getElementById("profLastName")?.value || "").trim();
+  const isCitizen = Boolean(document.getElementById("profIsCitizen")?.checked);
 
   user.firstName = firstName;
   user.lastName = lastName;
   user.name = `${firstName} ${lastName}`.trim();
+
   if (pendingProfilePhotoDataUrl) {
     user.photoDataUrl = pendingProfilePhotoDataUrl;
   }
 
-  user.birthDate = document.getElementById("profBirthDate").value;
-  user.gender = document.getElementById("profGender").value;
-  user.education = document.getElementById("profEducation").value;
-  user.phone = document.getElementById("profPhone").value.trim();
-  user.email = document.getElementById("profEmail").value.trim();
+  user.birthDate = document.getElementById("profBirthDate")?.value || "";
+  user.gender = document.getElementById("profGender")?.value || "Erkek";
+  user.education = document.getElementById("profEducation")?.value || "Lisans";
+  user.phone = (document.getElementById("profPhone")?.value || "").trim();
+  user.email = (document.getElementById("profEmail")?.value || "").trim();
 
   const duties = {
-    referee: document.getElementById("dutyReferee").checked,
-    clubRep: document.getElementById("dutyClubRep").checked,
-    provinceRep: document.getElementById("dutyProvinceRep").checked,
-    coach: document.getElementById("dutyCoach").checked
+    referee: Boolean(document.getElementById("dutyReferee")?.checked),
+    clubRep: Boolean(document.getElementById("dutyClubRep")?.checked),
+    provinceRep: Boolean(document.getElementById("dutyProvinceRep")?.checked),
+    coach: Boolean(document.getElementById("dutyCoach")?.checked)
   };
   user.duties = duties;
 
   if (duties.referee) {
-    user.license = document.getElementById("profLicense").value;
-    user.region = document.getElementById("profRegion").value;
+    user.license = document.getElementById("profLicense")?.value || "Ulusal";
+    user.region = document.getElementById("profRegion")?.value || "";
   }
   if (duties.coach) {
-    user.coachRegion = document.getElementById("coachRegion").value;
-    user.coachDegree = document.getElementById("coachDegree").value;
+    user.coachRegion = document.getElementById("coachRegion")?.value || "";
+    user.coachDegree = document.getElementById("coachDegree")?.value || "";
   }
 
   user.isCitizen = isCitizen;
-  user.tc = isCitizen ? document.getElementById("profTc").value.trim() : "";
-  user.passport = !isCitizen ? document.getElementById("profPassport").value.trim() : "";
+  user.tc = isCitizen ? (document.getElementById("profTc")?.value || "").trim() : "";
+  user.passport = !isCitizen ? (document.getElementById("profPassport")?.value || "").trim() : "";
 
-  user.city = document.getElementById("profCity").value;
-  user.district = document.getElementById("profDistrict").value.trim();
-  user.neighborhood = document.getElementById("profNeighborhood").value.trim();
-  user.street = document.getElementById("profStreet").value.trim();
-  user.building = document.getElementById("profBuilding").value.trim();
+  user.city = document.getElementById("profCity")?.value || "";
+  user.district = (document.getElementById("profDistrict")?.value || "").trim();
+  user.neighborhood = (document.getElementById("profNeighborhood")?.value || "").trim();
+  user.street = (document.getElementById("profStreet")?.value || "").trim();
+  user.building = (document.getElementById("profBuilding")?.value || "").trim();
 
-  user.bank = document.getElementById("profBank").value;
-  user.iban = document.getElementById("profIban").value.trim();
-  user.kvkkApproved = document.getElementById("profKvkkApproved").checked;
+  user.bank = document.getElementById("profBank")?.value || "";
+  user.iban = (document.getElementById("profIban")?.value || "").trim();
+  user.kvkkApproved = Boolean(document.getElementById("profKvkkApproved")?.checked);
 
-  user.height = document.getElementById("profHeight").value.trim();
-  user.weight = document.getElementById("profWeight").value.trim();
-  user.blood = document.getElementById("profBlood").value;
+  user.height = (document.getElementById("profHeight")?.value || "").trim();
+  user.weight = (document.getElementById("profWeight")?.value || "").trim();
+  user.blood = document.getElementById("profBlood")?.value || "";
 
   saveState();
-  document.getElementById("currentUserName").textContent = user.name;
+  const nameBadge = document.getElementById("currentUserName");
+  if (nameBadge) nameBadge.textContent = user.name;
+
   renderUserDocuments(user);
   showToast("Tüm profil bilgileriniz kaydedildi.");
 }
