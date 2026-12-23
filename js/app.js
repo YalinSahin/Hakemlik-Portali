@@ -15,19 +15,18 @@ function formatTurkishIban(rawValue) {
   return parts.join(" ");
 }
 
+function handleIbanInput(inputEl) {
+  if (!inputEl) return;
+  inputEl.value = formatTurkishIban(inputEl.value);
+}
+
 function attachIbanFormatter(inputEl) {
   if (!inputEl || inputEl.dataset.ibanBound === "1") return;
   inputEl.dataset.ibanBound = "1";
 
-  const applyFormat = () => {
-    inputEl.value = formatTurkishIban(inputEl.value);
-  };
-
   inputEl.addEventListener("focus", () => {
     if (!inputEl.value.trim()) inputEl.value = "TR";
   });
-
-  inputEl.addEventListener("input", applyFormat);
 
   inputEl.addEventListener("keydown", (e) => {
     const start = inputEl.selectionStart ?? 0;
