@@ -1,3 +1,9 @@
+function formatPickerDateTr(isoDate) {
+  if (!isoDate) return "";
+  const [y, m, d] = isoDate.split("-");
+  return (d && m && y) ? `${d}.${m}.${y}` : isoDate;
+}
+
 function masterAddMatch(e) {
   e.preventDefault();
   const title = (document.getElementById("newMatchTitle")?.value || "").trim();
