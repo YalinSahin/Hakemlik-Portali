@@ -1,4 +1,817 @@
-<!-- ŞİFREMİ UNUTTUM MODALI -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Türkiye Eskrim Federasyonu Hakem Portalı</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- 1. GİRİŞ & KAYIT (BAŞVURU) EKRANI -->
+  <div class="auth-wrapper login-mode" id="authView">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo-box">
+          <img src="tef-logo.png" alt="TEF Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none" width="36" height="36" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="29" stroke="#DC2626" stroke-width="4"/>
+            <path d="M18 46L46 18M46 46L18 18" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 style="font-size:17px; font-weight:700;">Türkiye Eskrim Federasyonu</h1>
+          <p class="portal-subtitle">Yönetim Portalı</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="btnShowLogin" onclick="toggleAuthForm('login')">Giriş Yap</button>
+        <button type="button" class="auth-tab-btn" id="btnShowRegister" onclick="toggleAuthForm('register')">Yeni Kayıt</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Kullanıcı Adı (T.C. Kimlik No)</label>
+          <input type="text" id="loginUsername" maxlength="11" placeholder="11 haneli T.C. Kimlik Numaranız" required />
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Şifre</label>
+          <input type="password" id="loginPassword" placeholder="••••••" required />
+        </div>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+          <a href="#sifremi-unuttum" class="link-btn" onclick="event.preventDefault(); openForgotPasswordModal();">Şifremi unuttum</a>
+        </div>
+        <button type="submit" class="btn-blue" style="width:100%; padding:10px;">Giriş Yap</button>
+      </form>
+
+      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Ad</label>
+            <input type="text" id="regFirstName" placeholder="Adınız" required />
+          </div>
+          <div class="form-group">
+            <label>Soyad</label>
+            <input type="text" id="regLastName" placeholder="Soyadınız" required />
+          </div>
+          <div class="form-group">
+            <label>Doğum Tarihi</label>
+            <input type="date" id="regBirthDate" required />
+          </div>
+          <div class="form-group">
+            <label>Cinsiyet</label>
+            <select id="regGender" required>
+              <option value="">Seçiniz...</option>
+              <option value="Erkek">Erkek</option>
+              <option value="Kadın">Kadın</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Ülke</label>
+            <select id="regCountry" onchange="handleCountryChange()" required>
+              <option value="TR" selected>Türkiye</option>
+              <option value="AZ">Azerbaycan</option>
+              <option value="KKTC">KKTC</option>
+              <option value="DE">Almanya</option>
+              <option value="FR">Fransa</option>
+              <option value="IT">İtalya</option>
+              <option value="OTHER">Diğer</option>
+            </select>
+          </div>
+          <div class="form-group" id="regTcGroup">
+            <label>T.C. Kimlik No (Kullanıcı Adınız Olacaktır)</label>
+            <input type="text" id="regTc" maxlength="11" placeholder="11 haneli T.C. Kimlik No" required />
+          </div>
+          <div class="form-group" id="regPassportGroup" style="display:none;">
+            <label>Pasaport No (Kullanıcı Adınız Olacaktır)</label>
+            <input type="text" id="regPassport" placeholder="Pasaport Numaranız" />
+          </div>
+          <div class="form-group full">
+            <label>Eğitim Durumu</label>
+            <select id="regEducation" required>
+              <option value="">Seçiniz...</option>
+              <option value="Lise">Lise</option>
+              <option value="Ön Lisans">Ön Lisans</option>
+              <option value="Lisans">Lisans</option>
+              <option value="Yüksek Lisans">Yüksek Lisans</option>
+              <option value="Doktora">Doktora</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- YENİ KAYIT: GÖREV -->
+        <div class="reg-section-spacer">
+          <h3 class="reg-sub-heading">Görev</h3>
+
+          <div class="role-duty-row inactive" id="regDutyRowReferee">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="regDutyReferee" onchange="syncRegDutyFields()" />
+              Hakem
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Hakemlik Derecesi</label>
+                <select id="regDegree" disabled>
+                  <option value="">Seçiniz...</option>
+                  <option value="Aday">Aday</option>
+                  <option value="İl">İl</option>
+                  <option value="Ulusal">Ulusal</option>
+                  <option value="Uluslararası">Uluslararası</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="regRegion" class="city-select" disabled></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="role-duty-row inactive" id="regDutyRowClub">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="regDutyClubRep" onchange="syncRegDutyFields()" />
+              Kulüp Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="regDutyRowProvince">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="regDutyProvinceRep" onchange="syncRegDutyFields()" />
+              İl Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="regDutyRowCoach">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="regDutyCoach" onchange="syncRegDutyFields()" />
+              Antrenör
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="regCoachRegion" class="city-select" disabled></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Derecesi</label>
+                <select id="regCoachDegree" disabled>
+                  <option value="">Seçiniz...</option>
+                  <option value="1. Kademe">1. Kademe</option>
+                  <option value="2. Kademe">2. Kademe</option>
+                  <option value="3. Kademe">3. Kademe</option>
+                  <option value="4. Kademe">4. Kademe</option>
+                  <option value="5. Kademe">5. Kademe</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reg-section-spacer">
+          <h3 class="reg-sub-heading">Adres ve İletişim Bilgileri</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Cep Telefonu No</label>
+              <input type="tel" id="regPhone" placeholder="05XX XXX XX XX" required />
+            </div>
+            <div class="form-group">
+              <label>E-Posta</label>
+              <input type="email" id="regEmail" placeholder="ornek@eposta.com" required />
+            </div>
+            <div class="form-group">
+              <label>İl (Şehir)</label>
+              <select id="regAddrCity" class="city-select" required></select>
+            </div>
+            <div class="form-group">
+              <label>İlçe</label>
+              <input type="text" id="regAddrDistrict" placeholder="Örn: Çankaya" required />
+            </div>
+            <div class="form-group">
+              <label>Mahalle / Semt</label>
+              <input type="text" id="regAddrNeighborhood" placeholder="Örn: Bahçelievler Mah." required />
+            </div>
+            <div class="form-group">
+              <label>Cadde / Sokak</label>
+              <input type="text" id="regAddrStreet" placeholder="Örn: 7. Cadde" required />
+            </div>
+            <div class="form-group full">
+              <label>Bina / Kapı No</label>
+              <input type="text" id="regAddrBuilding" placeholder="Örn: No: 14 Daire: 5" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="reg-section-spacer">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Şifre Belirle</label>
+              <input type="password" id="regPassword" placeholder="Şifreniz" required />
+            </div>
+            <div class="form-group">
+              <label>Şifre Onay (Tekrar)</label>
+              <input type="password" id="regPasswordConfirm" placeholder="Şifrenizi tekrar girin" required />
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-blue" style="width:100%; margin-top:16px; padding:11px; font-size:14.5px;">
+          Başvur
+        </button>
+      </form>
+
+      <div class="quick-demo-box">
+        <div style="font-size:11.5px; color:var(--muted); font-weight:600;">PROTOTİP HIZLI GİRİŞ (KULLANICI ADI = TC):</div>
+        <div class="demo-btns">
+          <button type="button" class="demo-pill" onclick="quickLogin('10000000000')">👑 Master (10000000000)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('20000000000')">⚖️ MHK (20000000000)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('12345678901')">🤺 Hakem (12345678901)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. ANA PORTAL EKRANI -->
+  <div class="container" id="portalApp" style="display:none;">
+    <header class="top-header">
+      <div class="header-top-line">
+        <div class="brand-row">
+          <div class="logo-box" title="Türkiye Eskrim Federasyonu">
+            <img src="tef-logo.png" alt="TEF Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <svg style="display:none" width="36" height="36" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="29" stroke="#DC2626" stroke-width="4"/>
+              <path d="M18 46L46 18M46 46L18 18" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="portal-title">Türkiye Eskrim Federasyonu Hakem Portalı</h1>
+            <p class="portal-subtitle">Merkez Hakem Kurulu — Görev, Vize/Evrak ve Yetki Yönetim Sistemi</p>
+          </div>
+        </div>
+
+        <div class="user-badge-area">
+          <span id="currentUserName" style="font-size:13.5px; font-weight:600;"></span>
+          <span id="currentUserRoleBadge" class="role-badge"></span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="mainNavTabs"></nav>
+    </header>
+
+    <div id="pendingAccountBanner" class="alert-banner" style="display:none; margin-top:16px;">
+      ⚠️ Başvurunuz henüz <strong>MHK / Federasyon onayı</strong> bekliyor. Vize evraklarınızı yükleyebilirsiniz; hesabınız onaylandığında müsabaka başvurularınız aktifleşecektir.
+    </div>
+
+    <section id="tab-profil" class="tab-panel">
+      <div class="section-header">
+        <h2>Profilim</h2>
+        <span class="portal-subtitle">Bilgileriniz alt başlıklara göre ayrılmıştır</span>
+      </div>
+
+      <form onsubmit="saveProfile(event)">
+        <div class="card-box">
+          <h3 class="sub-section-title">Kişisel Bilgiler</h3>
+
+          <div class="profile-photo-bar">
+            <div class="profile-avatar-preview" id="profPhotoPreview">Resim Yok</div>
+            <div style="flex:1; min-width:200px;">
+              <label for="profPhotoInput">Profil Resmi Ekle / Değiştir</label>
+              <input type="file" id="profPhotoInput" accept="image/*" onchange="handleProfilePhotoChange(event)" style="margin-top:6px;" />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Ad</label>
+              <input type="text" id="profFirstName" required />
+            </div>
+            <div class="form-group">
+              <label>Soyad</label>
+              <input type="text" id="profLastName" required />
+            </div>
+            <div class="form-group">
+              <label>Doğum Tarihi</label>
+              <input type="date" id="profBirthDate" />
+            </div>
+            <div class="form-group">
+              <label>Cinsiyet</label>
+              <select id="profGender">
+                <option value="Erkek">Erkek</option>
+                <option value="Kadın">Kadın</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Eğitim Durumu</label>
+              <select id="profEducation">
+                <option value="Lise">Lise</option>
+                <option value="Ön Lisans">Ön Lisans</option>
+                <option value="Lisans">Lisans</option>
+                <option value="Yüksek Lisans">Yüksek Lisans</option>
+                <option value="Doktora">Doktora</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Telefon Numarası</label>
+              <input type="tel" id="profPhone" />
+            </div>
+            <div class="form-group">
+              <label>E-Posta</label>
+              <input type="email" id="profEmail" />
+            </div>
+            <div class="form-group full" style="margin-top:4px;">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="profIsCitizen" onchange="toggleIdentityInput('profIsCitizen', 'profTcGroup', 'profPassportGroup')" />
+                T.C. vatandaşıyım
+              </label>
+            </div>
+            <div class="form-group" id="profTcGroup">
+              <label>T.C. Kimlik Numarası (Kullanıcı Adı)</label>
+              <input type="text" id="profTc" maxlength="11" />
+            </div>
+            <div class="form-group" id="profPassportGroup" style="display:none;">
+              <label>Pasaport Numarası (Kullanıcı Adı)</label>
+              <input type="text" id="profPassport" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 class="sub-section-title">Görev</h3>
+
+          <div class="role-duty-row inactive" id="dutyRowReferee">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyReferee" onchange="syncDutyFields()" />
+              Hakem
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Hakemlik Derecesi</label>
+                <select id="profLicense" disabled>
+                  <option value="Aday">Aday</option>
+                  <option value="İl">İl</option>
+                  <option value="Ulusal">Ulusal</option>
+                  <option value="Uluslararası">Uluslararası</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="profRegion" class="city-select" disabled></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowClub">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyClubRep" onchange="syncDutyFields()" />
+              Kulüp Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowProvince">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyProvinceRep" onchange="syncDutyFields()" />
+              İl Temsilcisi
+            </label>
+            <span class="portal-subtitle">Ek detay alanı bulunmuyor.</span>
+          </div>
+
+          <div class="role-duty-row inactive" id="dutyRowCoach">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="dutyCoach" onchange="syncDutyFields()" />
+              Antrenör
+            </label>
+            <div class="role-duty-details">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Bölgesi</label>
+                <select id="coachRegion" class="city-select" disabled></select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>Derecesi</label>
+                <select id="coachDegree" disabled>
+                  <option value="">Seçiniz...</option>
+                  <option value="1. Kademe">1. Kademe</option>
+                  <option value="2. Kademe">2. Kademe</option>
+                  <option value="3. Kademe">3. Kademe</option>
+                  <option value="4. Kademe">4. Kademe</option>
+                  <option value="5. Kademe">5. Kademe</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 class="sub-section-title">Adres</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>İl (Şehir)</label>
+              <select id="profCity" class="city-select"></select>
+            </div>
+            <div class="form-group">
+              <label>İlçe</label>
+              <input type="text" id="profDistrict" placeholder="Örn: Çankaya" />
+            </div>
+            <div class="form-group">
+              <label>Mahalle / Semt</label>
+              <input type="text" id="profNeighborhood" placeholder="Mahalle" />
+            </div>
+            <div class="form-group">
+              <label>Cadde / Sokak</label>
+              <input type="text" id="profStreet" placeholder="Cadde / Sokak" />
+            </div>
+            <div class="form-group full">
+              <label>Bina / Kapı No</label>
+              <input type="text" id="profBuilding" placeholder="Bina ve daire numarası" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 class="sub-section-title">Banka Bilgileri</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Banka Adı</label>
+              <select id="profBank">
+                <option value="">Banka seçiniz...</option>
+                <option>T.C. Ziraat Bankası</option>
+                <option>Türkiye Vakıflar Bankası (VakıfBank)</option>
+                <option>Türkiye Halk Bankası (Halkbank)</option>
+                <option>Türkiye İş Bankası</option>
+                <option>Yapı ve Kredi Bankası</option>
+                <option>Akbank</option>
+                <option>Garanti BBVA</option>
+                <option>QNB</option>
+                <option>Kuveyt Türk</option>
+                <option>Albaraka Türk</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>IBAN Numarası</label>
+              <input type="text" id="profIban" placeholder="TR00 0000 0000 0000 0000 0000 00" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3 class="sub-section-title">KVKK Aydınlatma ve Onay</h3>
+          <p style="font-size:13.5px; color:#334155; margin-bottom:10px;">
+            Kişisel verilerinizin işlenmesine ilişkin detaylar için
+            <a href="#kvkk-metni" onclick="event.preventDefault(); showToast('KVKK Aydınlatma Metni görüntülendi.');" style="color:var(--primary); font-weight:600; text-decoration:underline;">
+              KVKK Aydınlatma Metni
+            </a> bağlantısını inceleyebilirsiniz.
+          </p>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="profKvkkApproved" />
+            KVKK Aydınlatma Metni'ni okudum, kişisel verilerimin federasyon süreçlerinde işlenmesini onaylıyorum.
+          </label>
+        </div>
+
+        <div class="card-box">
+          <h3 class="sub-section-title">Ek Bilgiler</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Boy (cm)</label>
+              <input type="number" id="profHeight" placeholder="Örn: 183" />
+            </div>
+            <div class="form-group">
+              <label>Kilo (kg)</label>
+              <input type="number" id="profWeight" placeholder="Örn: 78" />
+            </div>
+            <div class="form-group">
+              <label>Kan Grubu</label>
+              <select id="profBlood">
+                <option value="">Seçiniz...</option>
+                <option>A Rh+</option><option>A Rh-</option>
+                <option>B Rh+</option><option>B Rh-</option>
+                <option>AB Rh+</option><option>AB Rh-</option>
+                <option>0 Rh+</option><option>0 Rh-</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn-blue" style="padding:10px 22px;">Tüm Profil Bilgilerini Kaydet</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="tab-evraklar" class="tab-panel">
+      <div class="section-header">
+        <h2>Hakem Vizesi ve Evrak İşlemleri</h2>
+        <span class="portal-subtitle">Vize yenileme için istenen belgeleri yükleyip gönderebilirsiniz</span>
+      </div>
+
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:12px; border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px; color:var(--muted); font-weight:600;">HAKEM LİSANSINIZ</div>
+            <div id="userLicenseDisplay" style="font-size:16px; font-weight:700; margin-top:2px;">Ulusal hakem</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; color:var(--muted); font-weight:600;">GÜNCEL VİZE DURUMU</div>
+            <div id="userVisaStatusDisplay" style="font-size:16px; margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <strong style="font-size:13.5px;">Hakem Vizesi İçin Genel İstenen Belgeler:</strong>
+          <ul class="req-doc-list">
+            <li>Vize yenileme ücret dekontu</li>
+            <li>Güncel sağlık raporu (sporcu/hakemlik yapabilir ibareli)</li>
+            <li>Adli sicil kaydı belgesi (e-Devlet çıktısı)</li>
+            <li>Yıllık vize / kural semineri katılım belgesi (varsa)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Belge Yükle ve Gönder</h3>
+        <form onsubmit="uploadDocument(event)" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+          <div class="form-group" style="margin-bottom:0; min-width:210px; flex:1;">
+            <label>Belge Türü</label>
+            <select id="docTypeInput">
+              <option value="Vize Yenileme Dekontu">Vize Yenileme Dekontu</option>
+              <option value="Sağlık Raporu">Sağlık Raporu</option>
+              <option value="Adli Sicil Kaydı">Adli Sicil Kaydı</option>
+              <option value="Vize Semineri Belgesi">Vize Semineri Belgesi</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0; min-width:220px; flex:1;">
+            <label>Dosya Seç (PDF / JPG / PNG)</label>
+            <input type="file" id="docFileInput" required />
+          </div>
+          <button type="submit" class="btn-blue" style="padding:10px 20px;">Gönder</button>
+        </form>
+      </div>
+
+      <div class="card-box" style="padding:0; overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Belge Türü</th>
+              <th>Dosya Adı</th>
+              <th>Gönderim Tarihi</th>
+              <th>Durum</th>
+              <th>MHK Notu</th>
+            </tr>
+          </thead>
+          <tbody id="userDocsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-musabakalar" class="tab-panel">
+      <div class="section-header">
+        <h2>Açık Müsabakalar ve Görev Başvurusu</h2>
+        <button type="button" class="calendar-link-btn" onclick="openSeasonMatrix()">
+          📅 2026–2027 Sezonu Takvimi (Matris) →
+        </button>
+      </div>
+      <div id="matchCardsContainer"></div>
+
+      <div class="section-header" style="margin-top:28px;">
+        <h2>Seminer Başvurusu</h2>
+        <span class="portal-subtitle">Hakem ve teknik eğitim seminerleri</span>
+      </div>
+      <div id="seminarCardsContainer"></div>
+    </section>
+
+    <section id="tab-takvim-matris" class="tab-panel">
+      <div class="section-header">
+        <h2>2026–2027 Sezonu Müsabaka Matrisi</h2>
+        <button type="button" class="btn-ghost" onclick="switchTab('musabakalar')">
+          ← Müsabaka &amp; Seminer Listesine Dön
+        </button>
+      </div>
+      <div class="matrix-wrapper">
+        <table class="season-matrix" id="seasonMatrixTable"></table>
+      </div>
+      <div class="matrix-legend" aria-label="Turnuva türleri lejandı">
+        <span class="legend-item"><span class="legend-swatch swatch-national"></span> Ulusal</span>
+        <span class="legend-item"><span class="legend-swatch swatch-efc"></span> EFC</span>
+        <span class="legend-item"><span class="legend-swatch swatch-fie"></span> FIE</span>
+        <span class="legend-item"><span class="legend-swatch swatch-seminar"></span> Seminer</span>
+      </div>
+      <div class="selected-event-box">
+        <div>
+          <div style="font-size:11.5px; color:var(--muted); font-weight:600;">SEÇİLİ HÜCRE DETAYI</div>
+          <div id="selectedEventTitle" style="font-size:15px; font-weight:700; margin-top:2px;">Henüz bir hücre seçilmedi</div>
+          <div id="selectedEventMeta" style="font-size:13px; color:var(--muted); margin-top:2px;">Tablodaki renkli hücrelere tıklayarak detay görebilir ve başvuru yapabilirsin.</div>
+        </div>
+        <button type="button" class="btn-blue" id="matrixApplyBtn" style="display:none;"></button>
+      </div>
+    </section>
+
+    <section id="tab-kayitlar" class="tab-panel">
+      <div class="section-header">
+        <h2>2026–2027 Sezonu Görev Kayıtları</h2>
+        <span class="stats-pill">Bu Sezon: 3 Turnuva • 42 Maç Yönetildi</span>
+      </div>
+
+      <div class="card-box" style="padding:0; overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Müsabaka Adı</th>
+              <th>Şehir</th>
+              <th>Branş</th>
+              <th>Yönetilen Maç</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>28–29 Kas 2026</td><td>Yıldızlar Açık Turnuva</td><td>Ankara</td><td>Kılıç</td><td><strong>16 Maç</strong> (Poul + T32)</td></tr>
+            <tr><td>14–15 Kas 2026</td><td>Gençler Federasyon Kupası</td><td>İstanbul</td><td>Epe</td><td><strong>14 Maç</strong> (Poul + T16)</td></tr>
+            <tr><td>17–18 Eki 2026</td><td>Sezon Açılış Turnuvası</td><td>İzmir</td><td>Flöre</td><td><strong>12 Maç</strong> (Poul + T32)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:15px; margin:18px 0 10px; color:#334155;">Geçmiş Sezon Arşivi</h3>
+      <details class="accordion-group">
+        <summary>
+          <span>2025–2026 Sezonu Kayıtları</span>
+          <span class="stats-pill">6 Turnuva • 88 Maç</span>
+        </summary>
+        <div class="accordion-body" style="padding:0 12px 6px;">
+          <table class="data-table">
+            <thead><tr><th>Tarih</th><th>Müsabaka Adı</th><th>Şehir</th><th>Branş</th><th>Yönetilen Maç</th></tr></thead>
+            <tbody>
+              <tr><td>12–14 May 2026</td><td>Büyükler Türkiye Şampiyonası</td><td>Ankara</td><td>Kılıç</td><td><strong>22 Maç</strong></td></tr>
+              <tr><td>21–22 Mar 2026</td><td>U14 Açık Turnuva</td><td>Bursa</td><td>Flöre</td><td><strong>18 Maç</strong></td></tr>
+              <tr><td>10–11 Oca 2026</td><td>Gençler Türkiye Şampiyonası</td><td>Konya</td><td>Epe</td><td><strong>24 Maç</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="accordion-group">
+        <summary>
+          <span>2024–2025 Sezonu Kayıtları</span>
+          <span class="stats-pill">5 Turnuva • 64 Maç</span>
+        </summary>
+        <div class="accordion-body" style="padding:0 12px 6px;">
+          <table class="data-table">
+            <thead><tr><th>Tarih</th><th>Müsabaka Adı</th><th>Şehir</th><th>Branş</th><th>Yönetilen Maç</th></tr></thead>
+            <tbody>
+              <tr><td>18–19 Nis 2025</td><td>Üniversiteler Türkiye Şampiyonası</td><td>Antalya</td><td>Flöre / Epe</td><td><strong>20 Maç</strong></td></tr>
+              <tr><td>08–09 Şub 2025</td><td>Yıldızlar Federasyon Kupası</td><td>Ankara</td><td>Kılıç</td><td><strong>15 Maç</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="tab-mhk-panel" class="tab-panel">
+      <div class="section-header">
+        <h2>MHK Onay ve Başvuru Takip Merkezi</h2>
+        <span class="portal-subtitle">Başvurular, vize belgeleri ve güncel hakem listesi</span>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Müsabaka Görev Başvuruları (Maç Bazlı)</h3>
+        <div id="mhkMatchAccordions"></div>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <span style="font-size:13px; color:var(--muted);">Hakemlerin lisans, bölge ve vize durumunu tek ekranda incelemek için:</span>
+          <button type="button" class="calendar-link-btn" onclick="openRefereeListModal()">
+            📋 Güncel Hakem Listesi (PDF) →
+          </button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Yeni Seminer Ekle (MHK)</h3>
+        <form onsubmit="mhkAddSeminar(event)" class="form-grid">
+          <div class="form-group">
+            <label>Seminer Adı</label>
+            <input type="text" id="newSeminarTitle" placeholder="Örn: Ulusal Kural ve Video Hakemliği Semineri" required />
+          </div>
+          <div class="form-group">
+            <label>Tarih / Saat</label>
+            <input type="text" id="newSeminarDate" placeholder="Örn: 18 Ocak 2027 • 19:00" required />
+          </div>
+          <div class="form-group">
+            <label>Format / Platform</label>
+            <input type="text" id="newSeminarFormat" placeholder="Örn: Uzaktan (Zoom)" required />
+          </div>
+          <div class="form-group">
+            <label>Kapsam / Branş</label>
+            <input type="text" id="newSeminarScope" placeholder="Örn: Tüm Silahlar" required />
+          </div>
+          <div class="form-group full" style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn-blue">Semineri Yayınla</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Seminer Başvuruları</h3>
+        <div id="mhkSeminarAccordions"></div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Vize ve Belge Kontrolü (Kişi Bazlı)</h3>
+        <div id="mhkPersonDocAccordions"></div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Yeni Hakem Kayıt Başvuruları</h3>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>Kullanıcı Adı (TC)</th><th>Durum</th><th>İşlem</th></tr>
+            </thead>
+            <tbody id="mhkUserApprovalBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-master-panel" class="tab-panel">
+      <div class="section-header">
+        <h2>Master Yönetim — Rol, Yetki ve Müsabaka Tanımlama</h2>
+        <span class="role-badge role-master">Tek Ana Federasyon Hesabı</span>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Kullanıcı Rolleri ve Yetki Tanımları</h3>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Kullanıcı</th>
+                <th>Hakemlik Derecesi</th>
+                <th>Sistem Rolü</th>
+                <th>Ek Yetkiler</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody id="masterUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3 class="sub-section-title">Yeni Müsabaka Ekle</h3>
+        <form onsubmit="masterAddMatch(event)" class="form-grid">
+          <div class="form-group">
+            <label>Müsabaka Adı</label>
+            <input type="text" id="newMatchTitle" placeholder="Örn: Yıldızlar Türkiye Kupası" required />
+          </div>
+          <div class="form-group">
+            <label>Tarih Aralığı</label>
+            <input type="text" id="newMatchDate" placeholder="Örn: 10–11 Nisan 2027" required />
+          </div>
+          <div class="form-group">
+            <label>Şehir / Salon</label>
+            <input type="text" id="newMatchCity" placeholder="Örn: Bursa — Nilüfer" required />
+          </div>
+          <div class="form-group">
+            <label>Silah Branşları</label>
+            <input type="text" id="newMatchWeapons" placeholder="Örn: Epe • Flöre • Kılıç" required />
+          </div>
+          <div class="form-group full" style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn-blue">Müsabakayı Yayınla</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- GÜNCEL HAKEM LİSTESİ (PDF ÇIKTILI) MODALI -->
+  <div class="modal-backdrop" id="refereeListModal" onclick="if(event.target===this) closeRefereeListModal()">
+    <div class="modal-card" id="printableRefereeList">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
+        <div>
+          <h2 style="font-size:18px; font-weight:700;">Güncel Hakem Listesi</h2>
+          <p class="portal-subtitle">Türkiye Eskrim Federasyonu — Aktif Hakem ve Vize Durumu Raporu</p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px;">
+          <button type="button" class="btn-blue" onclick="window.print()">📄 PDF Al / Yazdır</button>
+          <button type="button" class="btn-ghost" onclick="closeRefereeListModal()">Kapat</button>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>İsim Soyisim</th>
+              <th>Hakemlik Derecesi</th>
+              <th>Bölgesi</th>
+              <th>Vize Durumu</th>
+            </tr>
+          </thead>
+          <tbody id="refereeListModalBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ŞİFREMİ UNUTTUM MODALI -->
   <div class="modal-backdrop" id="forgotPasswordModal" onclick="if(event.target===this) closeForgotPasswordModal()">
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -11,7 +824,7 @@
           <input type="text" id="forgotIdentifier" placeholder="Örn: 12345678901 veya ad@eposta.com" required />
         </div>
         <p class="portal-subtitle" style="margin-bottom:14px;">
-          Prototip modunda kayıtlı hesap bulunursa sıfırlama bağlantısı/kodu simüle edilir. Gerçek yayında e-posta/SMS doğrulaması gerekir.
+          Prototip modunda kayıtlı hesap bulunursa sıfırlama bilgisi simüle edilir.
         </p>
         <button type="submit" class="btn-blue" style="width:100%;">Sıfırlama Talebi Gönder</button>
       </form>
@@ -42,3 +855,13 @@
       </form>
     </div>
   </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/ui-referee.js"></script>
+  <script src="js/ui-admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
