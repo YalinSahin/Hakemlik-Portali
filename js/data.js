@@ -20,21 +20,30 @@ const WEAPONS = [
 const AGE_GROUPS = ["U10", "U12", "U14", "Yıldız", "Genç", "Büyük"];
 
 const WEEKENDS = [
-  "09–10 Oca 2027", "16–17 Oca 2027", "23–24 Oca 2027",
-  "06–07 Şub 2027", "20–21 Şub 2027", "06–07 Mar 2027", "20–21 Mar 2027"
+  "09–10 Oca 2027", "16–17 Oca 2027", "23–24 Oca 2027", "30–31 Oca 2027",
+  "06–07 Şub 2027", "13–14 Şub 2027", "20–21 Şub 2027", "27–28 Şub 2027",
+  "06–07 Mar 2027", "13–14 Mar 2027", "20–21 Mar 2027", "27–28 Mar 2027",
+  "03–04 Nis 2027", "10–11 Nis 2027", "17–18 Nis 2027", "24–25 Nis 2027",
+  "01–02 May 2027", "08–09 May 2027", "15–16 May 2027", "22–23 May 2027", "29–30 May 2027",
+  "05–06 Haz 2027", "12–13 Haz 2027", "19–20 Haz 2027", "26–27 Haz 2027"
 ];
 
 const MATRIX_EVENTS = {
-  "16–17 Oca 2027|Epe|U14": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-  "16–17 Oca 2027|Flöre|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-  "16–17 Oca 2027|Kılıç|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP" },
-  "06–07 Şub 2027|Epe|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK" },
-  "06–07 Şub 2027|Kılıç|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK" },
-  "20–21 Şub 2027|Epe|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-  "20–21 Şub 2027|Flöre|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-  "20–21 Şub 2027|Kılıç|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA" },
-  "06–07 Mar 2027|Flöre|U10": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK" },
-  "06–07 Mar 2027|Flöre|U12": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK" }
+  "16–17 Oca 2027|Epe|U14": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP", type: "national" },
+  "16–17 Oca 2027|Flöre|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP", type: "national" },
+  "16–17 Oca 2027|Kılıç|Yıldız": { id: "jan16-epe-u14", name: "U14 & Yıldızlar Türkiye Şampiyonası", city: "Ankara", code: "T.ŞAMP", type: "national" },
+  "23–24 Oca 2027|Epe|Büyük": { id: "sem-remote-1", name: "Hakem Güncel Kural ve Video Hakemliği Semineri", city: "Uzaktan (Çevrimiçi Yayın)", code: "SEMİNER", type: "seminar" },
+  "06–07 Şub 2027|Epe|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK", type: "national" },
+  "06–07 Şub 2027|Kılıç|Genç": { id: "feb06-epe-genc", name: "Gençler Açık Turnuva", city: "İstanbul", code: "AÇIK", type: "national" },
+  "20–21 Şub 2027|Epe|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA", type: "national" },
+  "20–21 Şub 2027|Flöre|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA", type: "national" },
+  "20–21 Şub 2027|Kılıç|Büyük": { id: "feb20-flore-buyuk", name: "Büyükler Federasyon Kupası", city: "İzmir", code: "KUPA", type: "national" },
+  "06–07 Mar 2027|Flöre|U10": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK", type: "national" },
+  "06–07 Mar 2027|Flöre|U12": { id: "mar06-flore-u10", name: "U10–U12 Minikler Bölge Müsabakası", city: "Eskişehir", code: "MİNİK", type: "national" },
+  "27–28 Mar 2027|Kılıç|Yıldız": { id: "mar27-efc-kilic", name: "EFC Yıldızlar Kılıç Circuit", city: "Budapeşte", code: "EFC", type: "efc" },
+  "17–18 Nis 2027|Epe|Genç": { id: "apr17-efc-epe", name: "EFC Gençler Epe Circuit", city: "Bratislava", code: "EFC", type: "efc" },
+  "15–16 May 2027|Flöre|Büyük": { id: "may15-fie-flore", name: "FIE Büyükler Flöre Grand Prix", city: "Şanghay", code: "FIE", type: "fie" },
+  "12–13 Haz 2027|Kılıç|Büyük": { id: "jun12-fie-kilic", name: "FIE Büyükler Kılıç Dünya Kupası", city: "Madrid", code: "FIE", type: "fie" }
 };
 
 const DEFAULT_STATE = {
@@ -221,6 +230,17 @@ const DEFAULT_STATE = {
       date: "06–07 Mart 2027",
       city: "Eskişehir",
       weapons: "Flöre",
+      applicants: [],
+      approvedApplicants: []
+    }
+  ],
+  seminars: [
+    {
+      id: "sem-remote-1",
+      title: "Hakem Güncel Kural ve Video Hakemliği Semineri",
+      date: "14 Ocak 2027 • 20:00",
+      format: "Uzaktan (Çevrimiçi Yayın)",
+      scope: "Epe • Flöre • Kılıç",
       applicants: [],
       approvedApplicants: []
     }
