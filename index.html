@@ -314,7 +314,15 @@
               </div>
               <div class="form-group">
                 <label>Telefon Numarası</label>
-                <input type="tel" id="profPhone" required />
+                <input
+                  type="tel"
+                  id="profPhone"
+                  inputmode="numeric"
+                  maxlength="14"
+                  placeholder="0533 414 96 51"
+                  oninput="handlePhoneInput(this)"
+                  required
+                />
               </div>
 
               <div class="form-group">
@@ -493,6 +501,14 @@
                 <option>0 Rh+</option><option>0 Rh-</option>
               </select>
             </div>
+              <div class="reg-section-spacer" style="margin-top:16px; padding-top:14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                <label style="margin:0;">Bildiği Diller</label>
+                <button type="button" class="btn-ghost" onclick="addLanguageRow()">+ Dil Ekle</button>
+              </div>
+              <div id="profLanguagesContainer"></div>
+            </div>
+            
           </div>
         </div>
 
