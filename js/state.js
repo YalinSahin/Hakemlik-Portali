@@ -22,6 +22,7 @@ function getCurrentUser() {
 
 function showToast(msg) {
   const t = document.getElementById("toast");
+  if (!t) return;
   t.textContent = msg;
   t.style.display = "block";
   clearTimeout(window.toastTimer);
@@ -35,6 +36,7 @@ function toggleAuthForm(mode) {
   document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
   document.getElementById("btnShowLogin").classList.toggle("active", mode === "login");
   document.getElementById("btnShowRegister").classList.toggle("active", mode === "register");
+  if (mode === "register") syncRegDutyFields();
 }
 
 function handleCountryChange() {
@@ -49,6 +51,28 @@ function toggleIdentityInput(checkboxId, tcGroupId, passportGroupId) {
   const checked = document.getElementById(checkboxId).checked;
   document.getElementById(tcGroupId).style.display = checked ? "flex" : "none";
   document.getElementById(passportGroupId).style.display = checked ? "none" : "flex";
+}
+
+function syncRegDutyFields() {
+  const refChecked = Boolean(document.getElementById("regDutyReferee")?.checked);
+  const clubChecked = Boolean(document.getElementById("regDutyClubRep")?.checked);
+  const provChecked = Boolean(document.getElementById("regDutyProvinceRep")?.checked);
+  const coachChecked = Boolean(document.getElementById("regDutyCoach")?.checked);
+
+  document.getElementById("regDutyRowReferee")?.classList.toggle("inactive", !refChecked);
+  document.getElementById("regDutyRowClub")?.classList.toggle("inactive", !clubChecked);
+  document.getElementById("regDutyRowProvince")?.classList.toggle("inactive", !provChecked);
+  document.getElementById("regDutyRowCoach")?.classList.toggle("inactive", !coachChecked);
+
+  ["regDegree", "regRegion"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !refChecked;
+  });
+
+  ["regCoachRegion", "regCoachDegree"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !coachChecked;
+  });
 }
 
 function handleLogin(e) {
@@ -98,10 +122,19 @@ function handleRegister(e) {
   const firstName = document.getElementById("regFirstName").value.trim();
   const lastName = document.getElementById("regLastName").value.trim();
 
+  const duties = {
+    referee: Boolean(document.getElementById("regDutyReferee")?.checked),
+    clubRep: Boolean(document.getElementById("regDutyClubRep")?.checked),
+    provinceRep: Boolean(document.getElementById("regDutyProvinceRep")?.checked),
+    coach: Boolean(document.getElementById("regDutyCoach")?.checked)
+  };
+
   const newUser = {
     username,
     email: document.getElementById("regEmail").value.trim(),
     password: pass,
+    firstName,
+    lastName,
     name: `${firstName} ${lastName}`,
     birthDate: document.getElementById("regBirthDate").value,
     gender: document.getElementById("regGender").value,
@@ -113,8 +146,11 @@ function handleRegister(e) {
     isCitizen: isTR,
     tc: isTR ? tcVal : "",
     passport: !isTR ? passVal : "",
-    license: document.getElementById("regDegree").value,
-    region: document.getElementById("regRegion").value,
+    duties,
+    license: duties.referee ? document.getElementById("regDegree").value : "",
+    region: duties.referee ? document.getElementById("regRegion").value : "",
+    coachRegion: duties.coach ? document.getElementById("regCoachRegion").value : "",
+    coachDegree: duties.coach ? document.getElementById("regCoachDegree").value : "",
     phone: document.getElementById("regPhone").value.trim(),
     city: document.getElementById("regAddrCity").value,
     district: document.getElementById("regAddrDistrict").value.trim(),
@@ -137,7 +173,68 @@ function handleRegister(e) {
   renderApp();
 }
 
+function openForgotPasswordModal() {
+  const prefill = document.getElementById("loginUsername")?.value.trim() || "";
+  const input = document.getElementById("forgotIdentifier");
+  if (input) input.value = prefill;
+  document.getElementById("forgotPasswordModal")?.classList.add("open");
+}
+
+function closeForgotPasswordModal() {
+  document.getElementById("forgotPasswordModal")?.classList.remove("open");
+}
+
+function handleForgotPassword(e) {
+  e.preventDefault();
+  const identifier = (document.getElementById("forgotIdentifier")?.value || "").trim().toLowerCase();
+  const found = state.users.find(
+    u => u.username.toLowerCase() === identifier || (u.email || "").toLowerCase() === identifier
+  );
+  if (!found) {
+    showToast("Bu bilgiyle eşleşen bir kayıt bulunamadı.");
+    return;
+  }
+  closeForgotPasswordModal();
+  showToast(`Şifre sıfırlama bilgisi ${found.email || found.username} için hazırlandı (prototip).`);
+}
+
+function openChangePasswordModal() {
+  document.getElementById("currentPasswordInput").value = "";
+  document.getElementById("newPasswordInput").value = "";
+  document.getElementById("confirmNewPasswordInput").value = "";
+  document.getElementById("changePasswordModal")?.classList.add("open");
+}
+
+function closeChangePasswordModal() {
+  document.getElementById("changePasswordModal")?.classList.remove("open");
+}
+
+function handleChangePassword(e) {
+  e.preventDefault();
+  const user = getCurrentUser();
+  if (!user) return;
+
+  const currentPass = document.getElementById("currentPasswordInput").value;
+  const newPass = document.getElementById("newPasswordInput").value;
+  const confirmPass = document.getElementById("confirmNewPasswordInput").value;
+
+  if (currentPass !== user.password) {
+    showToast("Mevcut şifreniz hatalı.");
+    return;
+  }
+  if (newPass !== confirmPass) {
+    showToast("Yeni şifreler birbiriyle eşleşmiyor.");
+    return;
+  }
+
+  user.password = newPass;
+  saveState();
+  closeChangePasswordModal();
+  showToast("Şifreniz başarıyla güncellendi.");
+}
+
 function logout() {
+  window.activePortalTab = null;
   state.currentUsername = null;
   saveState();
   renderApp();
