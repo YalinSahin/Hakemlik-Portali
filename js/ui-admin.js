@@ -318,5 +318,58 @@ function renderMhkMatchApplications() {
 function renderMhkPanel() {
   renderMhkDocsTable();
   renderMhkMatchApplications();
+
+  function renderMhkPersonDocAccordions() {
+  const box = document.getElementById("mhkPersonDocAccordions");
+  if (!box) return;
+
+  const docs = Array.isArray(state?.documents) ? state.documents : [];
+  const users = Array.isArray(state?.users) ? state.users : [];
+  const grouped = new Map();
+
+  docs.forEach(d => {
+    const key = String(d.username || d.user || d.tc || "bilinmeyen");
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(d);
+  });
+
+  if (!grouped.size) {
+    box.innerHTML = `<div class="portal-subtitle">İncelenecek belge başvurusu yok.</div>`;
+    return;
+  }
+
+  box.innerHTML = Array.from(grouped.entries()).map(([username, items]) => {
+    const user = users.find(u => u.username === username || u.tc === username);
+    return `
+      <details class="accordion-group" open>
+        <summary>
+          <span><strong>${user ? user.name : username}</strong> <span class="portal-subtitle">(${username})</span></span>
+          <span class="stats-pill">${items.length} Belge</span>
+        </summary>
+        <div class="accordion-body">
+          ${items.map(d => {
+            const status = d.status || "İnceleniyor";
+            const pillClass = status === "Onaylandı"
+              ? "st-ok"
+              : (status === "Reddedildi" ? "st-reject" : "st-wait");
+            return `
+              <div class="applicant-row">
+                <div>
+                  <strong>${d.type || d.docType || "Belge"}</strong>
+                  <span class="portal-subtitle"> • ${d.fileName || "-"} • ${d.date || "-"}</span>
+                  <span class="status-pill ${pillClass}" style="margin-left:6px;">${status}</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn-green" onclick="setDocStatus('${d.id}', 'Onaylandı')">Onayla</button>
+                  <button type="button" class="btn-red" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </details>
+    `;
+  }).join("");
+}
   renderMasterManageLists();
 }
