@@ -12,6 +12,7 @@ function createDefaultState() {
     currentUser: null,
     currentUsername: null,
     requiredVisaDocs: DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x })),
+    visaDocsCustomized: false,
     users: [
       {
         username: "10000000000",
@@ -111,14 +112,22 @@ function normalizeState(raw) {
   const base = createDefaultState();
   const next = Object.assign({}, base, raw || {});
 
-  next.requiredVisaDocs =
-    Array.isArray(next.requiredVisaDocs) && next.requiredVisaDocs.length
-      ? next.requiredVisaDocs.map((item, idx) => ({
-          id: item.id || `doc-req-${idx + 1}`,
-          label: String(item.label || ""),
-          required: Boolean(item.required)
-        })).filter(item => item.label)
-      : DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
+  const hasCustomFlag = typeof raw?.visaDocsCustomized === "boolean";
+  const rawDocs = Array.isArray(raw?.requiredVisaDocs) ? raw.requiredVisaDocs : null;
+
+  if (rawDocs && (rawDocs.length > 0 || (hasCustomFlag && raw.visaDocsCustomized))) {
+    next.requiredVisaDocs = rawDocs
+      .map((item, idx) => ({
+        id: item.id || `doc-req-${idx + 1}`,
+        label: String(item.label || ""),
+        required: Boolean(item.required)
+      }))
+      .filter(item => item.label);
+    next.visaDocsCustomized = true;
+  } else {
+    next.requiredVisaDocs = DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
+    next.visaDocsCustomized = false;
+  }
 
   next.users = Array.isArray(next.users) && next.users.length ? next.users : base.users;
   next.users = next.users.map(u => Object.assign({}, u, {
@@ -161,8 +170,10 @@ let state = loadState();
 let selectedCellKey = null;
 
 function getRequiredVisaDocs() {
-  if (!Array.isArray(state.requiredVisaDocs) || !state.requiredVisaDocs.length) {
-    state.requiredVisaDocs = DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
+  if (!Array.isArray(state.requiredVisaDocs)) {
+    state.requiredVisaDocs = state.visaDocsCustomized
+      ? []
+      : DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
   }
   return state.requiredVisaDocs;
 }
@@ -172,32 +183,21 @@ function evaluateAndSyncVisa(username) {
   if (!user) return false;
 
   const reqDocs = getRequiredVisaDocs().filter(r => r.required);
+  if (!reqDocs.length) {
+    user.visaActive = false;
+    return false;
+  }
+
   const userDocs = (state.documents || []).filter(
     d => d.username === user.username || d.tc === user.username
   );
 
-  const allUploaded =
-    reqDocs.length > 0 &&
-    reqDocs.every(req => userDocs.some(d => d.type === req.label));
+  const allApproved = reqDocs.every(req =>
+    userDocs.some(d => d.type === req.label && d.status === "Onaylandı")
+  );
 
-  if (allUploaded) {
-    reqDocs.forEach(req => {
-      userDocs
-        .filter(d => d.type === req.label && d.status !== "Onaylandı")
-        .forEach(d => {
-          d.status = "Onaylandı";
-          d.note = "Tüm zorunlu belgeler yüklendiği için otomatik onaylandı.";
-        });
-    });
-    user.visaActive = true;
-    return true;
-  }
-
-  const allApproved =
-    reqDocs.length > 0 &&
-    reqDocs.every(req => userDocs.some(d => d.type === req.label && d.status === "Onaylandı"));
-  user.visaActive = allApproved;
-  return allApproved;
+  user.visaActive = Boolean(allApproved);
+  return user.visaActive;
 }
 
 function syncUserVisaFromDocs(username) {
