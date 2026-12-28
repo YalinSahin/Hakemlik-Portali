@@ -1,5 +1,34 @@
 let selectedRequiredDocIds = new Set();
 
+const MASTER_ROLE_OPTIONS = [
+  { key: "referee", label: "Hakemlik", detailKey: "refereeLevel", levels: ["Aday", "İl", "Ulusal", "Uluslararası"] },
+  { key: "coach", label: "Antrenörlük", detailKey: "coachLevel", levels: ["1. Kademe", "2. Kademe", "3. Kademe", "4. Kademe", "5. Kademe"] },
+  { key: "provinceRep", label: "İl Temsilciliği", detailKey: "provinceLevel", levels: ["İl Temsilcisi", "Bölge Koordinatörü"] },
+  { key: "federation", label: "Federasyon", detailKey: "federationLevel", levels: ["Master", "Genel Sekreterlik", "Yönetim Kurulu"] }
+];
+
+function ensureUserAccessShape(user) {
+  user.duties = Object.assign({
+    referee: user.role === "user",
+    coach: false,
+    provinceRep: false,
+    federation: user.role === "master"
+  }, user.duties || {});
+
+  user.roleDetails = Object.assign({
+    refereeLevel: user.license || "Aday",
+    coachLevel: user.coachDegree || "1. Kademe",
+    provinceLevel: user.provinceLevel || "İl Temsilcisi",
+    federationLevel: user.federationLevel || (user.role === "master" ? "Master" : "Yönetim Kurulu")
+  }, user.roleDetails || {});
+
+  user.permissions = Object.assign({
+    canApproveDocs: false,
+    mhk: user.role === "mhk",
+    technicalBoard: false
+  }, user.permissions || {});
+}
+
 function formatPickerDateTr(isoDate) {
   if (!isoDate) return "";
   const [y, m, d] = isoDate.split("-");
@@ -155,14 +184,60 @@ function masterResetAllVisas() {
   showToast("Tüm vizeler VİZESİZ olarak sıfırlandı.");
 }
 
+function toggleUserDuty(username, dutyKey, checked) {
+  const user = findUserByKey(username);
+  if (!user) return;
+  ensureUserAccessShape(user);
+
+  user.duties[dutyKey] = Boolean(checked);
+  if (dutyKey === "referee" && checked && !user.roleDetails.refereeLevel) {
+    user.roleDetails.refereeLevel = user.license || "Aday";
+  }
+  if (dutyKey === "referee" && user.roleDetails.refereeLevel) {
+    user.license = user.roleDetails.refereeLevel;
+  }
+
+  saveState();
+  renderMasterUsersTable();
+  if (typeof renderApp === "function") renderApp();
+  showToast("Kullanıcı rolü güncellendi.");
+}
+
+function updateUserRoleDetail(username, detailKey, value) {
+  const user = findUserByKey(username);
+  if (!user) return;
+  ensureUserAccessShape(user);
+
+  user.roleDetails[detailKey] = value;
+  if (detailKey === "refereeLevel") {
+    user.license = value;
+  } else if (detailKey === "coachLevel") {
+    user.coachDegree = value;
+  } else if (detailKey === "provinceLevel") {
+    user.provinceLevel = value;
+  } else if (detailKey === "federationLevel") {
+    user.federationLevel = value;
+  }
+
+  saveState();
+  renderMasterUsersTable();
+  showToast("Rol seviyesi güncellendi.");
+}
+
 function toggleUserPermission(username, key, checked) {
   const user = findUserByKey(username);
   if (!user) return;
-  user.permissions = Object.assign({ canApproveDocs: false }, user.permissions || {});
+  ensureUserAccessShape(user);
+
   user.permissions[key] = Boolean(checked);
+  if (key === "mhk" && checked) {
+    user.permissions.canApproveDocs = true;
+  }
+
   saveState();
+  renderMasterUsersTable();
   if (typeof renderApp === "function") renderApp();
-  showToast("Yetki güncellendi.");
+  showToast("Ekstra yetki güncellendi.");
 }
 
 function masterAddRequiredDoc(e) {
@@ -337,24 +412,93 @@ function renderMasterUsersTable() {
   if (!tbody) return;
 
   const q = (document.getElementById("masterUserSearch")?.value || "").trim().toLowerCase();
-  const users = (state.users || []).filter(u => !q || (u.name || "").toLowerCase().includes(q));
+  const users = (state.users || []).filter(u => {
+    if (!q) return true;
+    const hay = `${u.name || ""} ${u.username || ""} ${u.license || ""} ${u.region || u.city || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
 
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td><strong>${u.name}</strong></td>
-      <td>${u.license || "-"}</td>
-      <td>${u.role === "master" ? "Master" : (u.role === "mhk" ? "MHK" : "Hakem")}</td>
-      <td>
-        <label class="perm-check">
-          <input type="checkbox" ${u.permissions?.canApproveDocs ? "checked" : ""} onchange="toggleUserPermission('${u.username}', 'canApproveDocs', this.checked)" />
-          Belge Onay
-        </label>
-      </td>
-      <td>
-        <span class="status-pill ${u.visaActive ? "st-ok" : "st-reject"}">${u.visaActive ? "VİZELİ" : "VİZESİZ"}</span>
-      </td>
-    </tr>
-  `).join("") || `<tr><td colspan="5" class="portal-subtitle">Eşleşen hakem bulunamadı.</td></tr>`;
+  tbody.innerHTML = users.map(u => {
+    ensureUserAccessShape(u);
+
+    const roleChecksHtml = MASTER_ROLE_OPTIONS.map(opt => `
+      <label class="perm-check">
+        <input
+          type="checkbox"
+          ${u.duties[opt.key] ? "checked" : ""}
+          onchange="toggleUserDuty('${u.username}', '${opt.key}', this.checked)"
+        />
+        ${opt.label}
+      </label>
+    `).join("");
+
+    const detailDropdownsHtml = MASTER_ROLE_OPTIONS.map(opt => {
+      const enabled = Boolean(u.duties[opt.key]);
+      const currentVal = u.roleDetails[opt.detailKey] || opt.levels[0];
+      const optionsHtml = opt.levels.map(lvl =>
+        `<option value="${lvl}" ${currentVal === lvl ? "selected" : ""}>${lvl}</option>`
+      ).join("");
+
+      return `
+        <div class="role-detail-item ${enabled ? "" : "is-disabled"}">
+          <span class="role-detail-heading">${opt.label}</span>
+          <select
+            class="role-detail-select"
+            ${enabled ? "" : "disabled"}
+            onchange="updateUserRoleDetail('${u.username}', '${opt.detailKey}', this.value)"
+          >
+            ${optionsHtml}
+          </select>
+        </div>
+      `;
+    }).join("");
+
+    const visaBadge = `<span class="status-pill ${u.visaActive ? "st-ok" : "st-reject"}">${u.visaActive ? "VİZELİ" : "VİZESİZ"}</span>`;
+
+    return `
+      <tr>
+        <td style="min-width:170px;">
+          <div><strong>${u.name}</strong></div>
+          <div class="portal-subtitle">${u.region || u.city || "-"}</div>
+          <div style="margin-top:6px;">${visaBadge}</div>
+        </td>
+        <td style="min-width:165px;">
+          <div class="master-stack-list">${roleChecksHtml}</div>
+        </td>
+        <td style="min-width:290px;">
+          <div class="master-detail-grid">${detailDropdownsHtml}</div>
+        </td>
+        <td style="min-width:165px;">
+          <div class="master-stack-list">
+            <label class="perm-check">
+              <input
+                type="checkbox"
+                ${u.permissions.canApproveDocs ? "checked" : ""}
+                onchange="toggleUserPermission('${u.username}', 'canApproveDocs', this.checked)"
+              />
+              Belge Onay
+            </label>
+            <label class="perm-check">
+              <input
+                type="checkbox"
+                ${u.permissions.mhk ? "checked" : ""}
+                onchange="toggleUserPermission('${u.username}', 'mhk', this.checked)"
+              />
+              MHK
+            </label>
+            <label class="perm-check">
+              <input
+                type="checkbox"
+                ${u.permissions.technicalBoard ? "checked" : ""}
+                onchange="toggleUserPermission('${u.username}', 'technicalBoard', this.checked)"
+              />
+              Teknik Kurul
+            </label>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("") || `<tr><td colspan="4" class="portal-subtitle">Eşleşen kullanıcı bulunamadı.</td></tr>`;
 }
 
 function renderMasterPanel() {
