@@ -1,8 +1,17 @@
 const STORAGE_KEY = "tef_referee_portal_state_v1";
 
+const DEFAULT_REQUIRED_VISA_DOCS = [
+  { id: "doc-req-1", label: "Vize Yenileme Dekontu", required: true },
+  { id: "doc-req-2", label: "Sağlık Raporu", required: true },
+  { id: "doc-req-3", label: "Adli Sicil Kaydı", required: true },
+  { id: "doc-req-4", label: "Vize Semineri Belgesi", required: false }
+];
+
 function createDefaultState() {
   return {
     currentUser: null,
+    currentUsername: null,
+    requiredVisaDocs: DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x })),
     users: [
       {
         username: "10000000000",
@@ -102,6 +111,15 @@ function normalizeState(raw) {
   const base = createDefaultState();
   const next = Object.assign({}, base, raw || {});
 
+  next.requiredVisaDocs =
+    Array.isArray(next.requiredVisaDocs) && next.requiredVisaDocs.length
+      ? next.requiredVisaDocs.map((item, idx) => ({
+          id: item.id || `doc-req-${idx + 1}`,
+          label: String(item.label || ""),
+          required: Boolean(item.required)
+        })).filter(item => item.label)
+      : DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
+
   next.users = Array.isArray(next.users) && next.users.length ? next.users : base.users;
   next.users = next.users.map(u => Object.assign({}, u, {
     visaActive: Boolean(u.visaActive),
@@ -142,11 +160,55 @@ function loadState() {
 let state = loadState();
 let selectedCellKey = null;
 
+function getRequiredVisaDocs() {
+  if (!Array.isArray(state.requiredVisaDocs) || !state.requiredVisaDocs.length) {
+    state.requiredVisaDocs = DEFAULT_REQUIRED_VISA_DOCS.map(x => ({ ...x }));
+  }
+  return state.requiredVisaDocs;
+}
+
+function evaluateAndSyncVisa(username) {
+  const user = (state.users || []).find(u => u.username === username || u.tc === username);
+  if (!user) return false;
+
+  const reqDocs = getRequiredVisaDocs().filter(r => r.required);
+  const userDocs = (state.documents || []).filter(
+    d => d.username === user.username || d.tc === user.username
+  );
+
+  const allUploaded =
+    reqDocs.length > 0 &&
+    reqDocs.every(req => userDocs.some(d => d.type === req.label));
+
+  if (allUploaded) {
+    reqDocs.forEach(req => {
+      userDocs
+        .filter(d => d.type === req.label && d.status !== "Onaylandı")
+        .forEach(d => {
+          d.status = "Onaylandı";
+          d.note = "Tüm zorunlu belgeler yüklendiği için otomatik onaylandı.";
+        });
+    });
+    user.visaActive = true;
+    return true;
+  }
+
+  const allApproved =
+    reqDocs.length > 0 &&
+    reqDocs.every(req => userDocs.some(d => d.type === req.label && d.status === "Onaylandı"));
+  user.visaActive = allApproved;
+  return allApproved;
+}
+
+function syncUserVisaFromDocs(username) {
+  return evaluateAndSyncVisa(username);
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (err) {
-    // Depolama kotası aşılırsa sessiz geç
+    throw err;
   }
 }
 
