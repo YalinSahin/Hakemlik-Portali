@@ -949,3 +949,41 @@ table.data-table th {
   .lang-row { grid-template-columns: 1fr auto; }
   .lang-row select:first-child { grid-column: 1 / -1; }
 }
+
+.master-role-matrix-table th,
+.master-role-matrix-table td {
+  vertical-align: top;
+}
+
+.master-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.master-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.role-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.role-detail-item.is-disabled {
+  opacity: 0.55;
+}
+
+.role-detail-heading {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.role-detail-select {
+  padding: 6px 8px;
+  font-size: 12.5px;
+}
