@@ -7,7 +7,8 @@ function formatPickerDateTr(isoDate) {
 function masterAddMatch(e) {
   e.preventDefault();
   const title = (document.getElementById("newMatchTitle")?.value || "").trim();
-  const date = (document.getElementById("newMatchDate")?.value || "").trim();
+  const rawDate = (document.getElementById("newMatchDate")?.value || "").trim();
+  const date = formatPickerDateTr(rawDate);
   const city = document.getElementById("newMatchCity")?.value || "";
   const weapons = (document.getElementById("newMatchWeapons")?.value || "").trim();
   if (!title || !date || !city || !weapons) return;
@@ -44,7 +45,8 @@ function toggleCancelMatch(matchId) {
 function mhkAddSeminar(e) {
   e.preventDefault();
   const title = (document.getElementById("newSeminarTitle")?.value || "").trim();
-  const date = (document.getElementById("newSeminarDate")?.value || "").trim();
+  const rawDate = (document.getElementById("newSeminarDate")?.value || "").trim();
+  const date = formatPickerDateTr(rawDate);
   const city = document.getElementById("newSeminarCity")?.value || "";
   const scope = (document.getElementById("newSeminarScope")?.value || "").trim();
   if (!title || !date || !city || !scope) return;
@@ -315,11 +317,7 @@ function renderMhkMatchApplications() {
   }).join("") || `<div class="portal-subtitle">Müsabaka kaydı bulunmuyor.</div>`;
 }
 
-function renderMhkPanel() {
-  renderMhkDocsTable();
-  renderMhkMatchApplications();
-
-  function renderMhkPersonDocAccordions() {
+function renderMhkPersonDocAccordions() {
   const box = document.getElementById("mhkPersonDocAccordions");
   if (!box) return;
 
@@ -371,5 +369,10 @@ function renderMhkPanel() {
     `;
   }).join("");
 }
+
+function renderMhkPanel() {
+  renderMhkDocsTable();
+  renderMhkMatchApplications();
+  renderMhkPersonDocAccordions();
   renderMasterManageLists();
 }
