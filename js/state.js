@@ -129,13 +129,38 @@ function normalizeState(raw) {
     next.visaDocsCustomized = false;
   }
 
-  next.users = Array.isArray(next.users) && next.users.length ? next.users : base.users;
-  next.users = next.users.map(u => Object.assign({}, u, {
-    visaActive: Boolean(u.visaActive),
-    approved: u.approved !== false,
-    permissions: Object.assign({ canApproveDocs: false }, u.permissions || {}),
-    languages: Array.isArray(u.languages) ? u.languages : []
-  }));
+next.users = Array.isArray(next.users) && next.users.length ? next.users : base.users;
+  next.users = next.users.map(u => {
+    const duties = Object.assign({
+      referee: u.role === "user",
+      coach: false,
+      provinceRep: false,
+      federation: u.role === "master"
+    }, u.duties || {});
+
+    const roleDetails = Object.assign({
+      refereeLevel: u.license || "Aday",
+      coachLevel: u.coachDegree || "1. Kademe",
+      provinceLevel: u.provinceLevel || "İl Temsilcisi",
+      federationLevel: u.federationLevel || (u.role === "master" ? "Master" : "Yönetim Kurulu")
+    }, u.roleDetails || {});
+
+    const permissions = Object.assign({
+      canApproveDocs: false,
+      mhk: u.role === "mhk",
+      technicalBoard: false
+    }, u.permissions || {});
+
+    return Object.assign({}, u, {
+      visaActive: Boolean(u.visaActive),
+      approved: u.approved !== false,
+      duties,
+      roleDetails,
+      permissions,
+      languages: Array.isArray(u.languages) ? u.languages : []
+    });
+  });
+  
 
   next.matches = Array.isArray(next.matches) ? next.matches : base.matches;
   next.matches = next.matches.map(m => Object.assign({}, m, {
