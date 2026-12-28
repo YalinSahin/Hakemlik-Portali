@@ -532,7 +532,7 @@
     <section id="tab-evraklar" class="tab-panel">
       <div class="section-header">
         <h2>Hakem Vizesi ve Evrak İşlemleri</h2>
-        <span class="portal-subtitle">Tüm zorunlu belgeler yüklendiğinde vizeniz otomatik VİZELİ olur</span>
+        <span class="portal-subtitle">Tüm zorunlu belgeler MHK tarafından onaylandığında vizeniz VİZELİ olur</span>
       </div>
 
       <div class="card-box">
@@ -789,7 +789,16 @@
       </div>
 
       <div class="card-box">
-        <h3 class="sub-section-title">Vize Evrak Listesi Yönetimi (Master)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+          <h3 class="sub-section-title" style="border:none; padding:0; margin:0;">Hakem Vize Belge Yönetimi</h3>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label class="checkbox-inline" style="font-size:12.5px;">
+              <input type="checkbox" id="masterSelectAllRequiredDocs" onchange="toggleSelectAllRequiredDocs(this.checked)" />
+              Tümünü Seç
+            </label>
+            <button type="button" class="btn-red" onclick="removeSelectedRequiredDocs()">Seçilenleri Sil</button>
+          </div>
+        </div>
         <form onsubmit="masterAddRequiredDoc(event)" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px;">
           <div class="form-group" style="margin-bottom:0; flex:1; min-width:220px;">
             <label>Yeni Evrak Adı</label>
@@ -861,6 +870,32 @@
         </div>
       </div>
       <div id="docPreviewBody" style="min-height:360px; display:flex; align-items:center; justify-content:center; background:#f8fafc; border-radius:8px; overflow:hidden;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="rejectReasonModal" onclick="if(event.target===this) closeRejectReasonModal()">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:17px; font-weight:700;">Belge Reddetme Gerekçesi</h2>
+        <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Kapat</button>
+      </div>
+      <form onsubmit="submitRejectDocReason(event)">
+        <input type="hidden" id="rejectDocIdInput" />
+        <p id="rejectDocMeta" class="portal-subtitle" style="margin-bottom:10px;"></p>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Neden reddedildi? (Hakeme not olarak iletilir)</label>
+          <textarea
+            id="rejectReasonInput"
+            rows="4"
+            placeholder="Örn: Dekont okunmuyor, tarih güncel değil veya ıslak imza eksik."
+            required
+          ></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Vazgeç</button>
+          <button type="submit" class="btn-red">Reddet ve Not Gönder</button>
+        </div>
+      </form>
     </div>
   </div>
 
