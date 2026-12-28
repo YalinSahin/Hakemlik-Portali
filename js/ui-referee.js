@@ -13,6 +13,73 @@ const COMMON_LANGUAGES = [
 
 const LANGUAGE_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2", "Ana Dil"];
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve) => {
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+    reader.onerror = () => resolve("");
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderRequiredVisaDocsUi() {
+  const docs = typeof getRequiredVisaDocs === "function"
+    ? getRequiredVisaDocs()
+    : REQUIRED_VISA_DOCS.map((label, i) => ({ id: `req-${i}`, label, required: true }));
+
+  const listEl = document.getElementById("requiredVisaDocsList");
+  if (listEl) {
+    listEl.innerHTML = docs.map(d =>
+      `<li>${d.label} ${d.required ? "<strong>(Zorunlu)</strong>" : "<span class='portal-subtitle'>(İsteğe bağlı)</span>"}</li>`
+    ).join("");
+  }
+
+  const selectEl = document.getElementById("docTypeInput");
+  if (selectEl) {
+    const prev = selectEl.value;
+    selectEl.innerHTML = docs.map(d =>
+      `<option value="${d.label}">${d.label}</option>`
+    ).join("");
+    if (prev && docs.some(d => d.label === prev)) selectEl.value = prev;
+  }
+}
+
+function openDocPreview(docId) {
+  const doc = (state.documents || []).find(d => d.id === docId);
+  const modal = document.getElementById("docPreviewModal");
+  const body = document.getElementById("docPreviewBody");
+  const title = document.getElementById("docPreviewTitle");
+  const meta = document.getElementById("docPreviewMeta");
+  const newTabLink = document.getElementById("docPreviewNewTab");
+  if (!doc || !modal || !body) return;
+
+  if (title) title.textContent = doc.type || "Belge Önizleme";
+  if (meta) meta.textContent = `${doc.fileName || "-"} • ${doc.date || "-"} • ${doc.status || ""}`;
+
+  if (doc.dataUrl) {
+    if (newTabLink) {
+      newTabLink.href = doc.dataUrl;
+      newTabLink.style.display = "inline-flex";
+    }
+    const isPdf =
+      (doc.mimeType || "").includes("pdf") ||
+      String(doc.fileName || "").toLowerCase().endsWith(".pdf");
+    body.innerHTML = isPdf
+      ? `<iframe src="${doc.dataUrl}" style="width:100%; height:70vh; border:none;"></iframe>`
+      : `<img src="${doc.dataUrl}" alt="${doc.fileName || "Belge"}" style="max-width:100%; max-height:70vh; object-fit:contain;" />`;
+  } else {
+    if (newTabLink) newTabLink.style.display = "none";
+    body.innerHTML = `<div class="portal-subtitle" style="padding:24px;">Bu kayıt için tarayıcıda saklanmış önizleme verisi bulunmuyor.</div>`;
+  }
+
+  modal.classList.add("open");
+}
+
+function closeDocPreviewModal() {
+  document.getElementById("docPreviewModal")?.classList.remove("open");
+}
+
 function syncDateFromPicker(pickerEl, targetInputId) {
   if (!pickerEl || !pickerEl.value) return;
   const target = document.getElementById(targetInputId);
@@ -22,9 +89,12 @@ function syncDateFromPicker(pickerEl, targetInputId) {
 }
 
 function syncUserVisaFromDocs(username) {
-  const user = (state.users || []).find(u => u.username === username);
+  if (typeof evaluateAndSyncVisa === "function") {
+    return evaluateAndSyncVisa(username);
+  }
+  const user = (state.users || []).find(u => u.username === username || u.tc === username);
   if (!user) return;
-  const docs = (state.documents || []).filter(d => d.username === username);
+  const docs = (state.documents || []).filter(d => d.username === username || d.tc === username);
   const allApproved = REQUIRED_VISA_DOCS.every(reqType =>
     docs.some(d => d.type === reqType && d.status === "Onaylandı")
   );
@@ -305,35 +375,58 @@ function selectMatrixCell(key) {
   buildSeasonMatrix();
 }
 
-function uploadDocument(e) {
+async function uploadDocument(e) {
   e.preventDefault();
   const user = getCurrentUser();
   const fileInput = document.getElementById("docFileInput");
-  if (!user || !fileInput || !fileInput.files.length) return;
+  const file = fileInput && fileInput.files && fileInput.files[0];
+  if (!user || !file) return;
+
+  const dataUrl = await readFileAsDataUrl(file);
 
   const newDoc = {
     id: "doc-" + Date.now(),
     username: user.username,
     userName: user.name,
     type: document.getElementById("docTypeInput").value,
-    fileName: fileInput.files[0].name,
+    fileName: file.name,
+    mimeType: file.type || "",
+    dataUrl,
     date: new Date().toLocaleDateString("tr-TR", { day: "2-digit", month: "short", year: "numeric" }),
     status: "İnceleniyor",
     note: "MHK incelemesi bekleniyor."
   };
 
+  state.documents = Array.isArray(state.documents) ? state.documents : [];
   state.documents.unshift(newDoc);
-  syncUserVisaFromDocs(user.username);
-  saveState();
-  fileInput.value = "";
-  renderUserDocuments(user);
-  if (typeof renderMhkPanel === "function" && user.role !== "user") {
-    renderMhkPanel();
+
+  const autoApproved = typeof evaluateAndSyncVisa === "function"
+    ? evaluateAndSyncVisa(user.username)
+    : (syncUserVisaFromDocs(user.username), false);
+
+  try {
+    saveState();
+  } catch (err) {
+    newDoc.dataUrl = "";
+    try { saveState(); } catch (_) {}
+    showToast("Dosya boyutu büyük olduğu için önizleme saklanamadı, kayıt alındı.");
   }
-  showToast("Belgeniz gönderildi ve MHK ekranına iletildi.");
+
+  fileInput.value = "";
+  renderRequiredVisaDocsUi();
+  renderUserDocuments(user);
+  if (typeof renderMhkPanel === "function") renderMhkPanel();
+  if (typeof renderMasterPanel === "function") renderMasterPanel();
+
+  showToast(
+    autoApproved
+      ? "Tüm zorunlu belgeler tamamlandı; vizeniz otomatik ONAYLANDI."
+      : "Belgeniz gönderildi ve MHK ekranına iletildi."
+  );
 }
 
 function renderUserDocuments(user) {
+  renderRequiredVisaDocsUi();
   syncUserVisaFromDocs(user.username);
   const refreshedUser = (state.users || []).find(u => u.username === user.username) || user;
 
@@ -356,7 +449,7 @@ function renderUserDocuments(user) {
   const tbody = document.getElementById("userDocsTableBody");
   if (!tbody) return;
 
-  const myDocs = state.documents.filter(d => d.username === refreshedUser.username);
+  const myDocs = (state.documents || []).filter(d => d.username === refreshedUser.username);
   if (!myDocs.length) {
     tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted);">Henüz gönderilmiş belgeniz bulunmuyor.</td></tr>`;
     return;
@@ -364,10 +457,13 @@ function renderUserDocuments(user) {
 
   tbody.innerHTML = myDocs.map(d => {
     const cls = d.status === "Onaylandı" ? "st-ok" : (d.status === "Reddedildi" ? "st-reject" : "st-wait");
+    const fileCell = d.dataUrl
+      ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName}</button>`
+      : d.fileName;
     return `
       <tr>
         <td><strong>${d.type}</strong></td>
-        <td>${d.fileName}</td>
+        <td>${fileCell}</td>
         <td>${d.date}</td>
         <td><span class="status-pill ${cls}">${d.status}</span></td>
         <td style="color:var(--muted);">${d.note || "-"}</td>
