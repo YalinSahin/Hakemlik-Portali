@@ -523,3 +523,34 @@ function renderMhkPanel() {
   renderMhkUserApprovals();
   renderMasterManageLists();
 }
+
+function setUserApprovalStatus(username, approved) {
+  const user = (state.users || []).find(u => u.username === username || u.tc === username);
+  if (!user) return;
+  user.approved = Boolean(approved);
+  saveState();
+  renderMhkUserApprovals();
+  showToast(approved ? `${user.name} başvurusu onaylandı.` : `${user.name} başvurusu reddedildi.`);
+}
+
+function renderMhkUserApprovals() {
+  const tbody = document.getElementById("mhkUserApprovalBody");
+  if (!tbody) return;
+
+  const users = (state.users || []).filter(u => u.role === "user");
+  tbody.innerHTML = users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.license || "-"} • ${u.region || u.city || "-"}</td>
+      <td>
+        <span class="status-pill ${u.approved ? "st-ok" : "st-wait"}">
+          ${u.approved ? "Onaylı" : "Beklemede"}
+        </span>
+      </td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn-green" onclick="setUserApprovalStatus('${u.username}', true)">Onayla</button>
+        <button type="button" class="btn-red" onclick="setUserApprovalStatus('${u.username}', false)">Reddet</button>
+      </td>
+    </tr>
+  `).join("") || `<tr><td colspan="4" class="portal-subtitle">Kayıt başvurusu bulunmuyor.</td></tr>`;
+}
