@@ -873,31 +873,31 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="rejectReasonModal" onclick="if(event.target===this) closeRejectReasonModal()">
-    <div class="modal-card" style="max-width:480px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="font-size:17px; font-weight:700;">Belge Reddetme Gerekçesi</h2>
-        <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Kapat</button>
-      </div>
-      <form onsubmit="submitRejectDocReason(event)">
-        <input type="hidden" id="rejectDocIdInput" />
-        <p id="rejectDocMeta" class="portal-subtitle" style="margin-bottom:10px;"></p>
-        <div class="form-group" style="margin-bottom:14px;">
-          <label>Neden reddedildi? (Hakeme not olarak iletilir)</label>
-          <textarea
-            id="rejectReasonInput"
-            rows="4"
-            placeholder="Örn: Dekont okunmuyor, tarih güncel değil veya ıslak imza eksik."
-            required
-          ></textarea>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Vazgeç</button>
-          <button type="submit" class="btn-red">Reddet ve Not Gönder</button>
-        </div>
-      </form>
+<div class="modal-backdrop" id="rejectReasonModal" onclick="if(event.target===this) closeRejectReasonModal()">
+  <div class="modal-card" style="max-width:480px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 style="font-size:17px; font-weight:700;">Belge Reddetme Gerekçesi</h2>
+      <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Kapat</button>
     </div>
+    <form onsubmit="submitRejectDocReason(event)">
+      <input type="hidden" id="rejectDocIdInput" />
+      <p id="rejectDocMeta" class="portal-subtitle" style="margin-bottom:10px;"></p>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Neden reddedildi? (Hakeme not olarak iletilir)</label>
+        <textarea
+          id="rejectReasonInput"
+          rows="4"
+          placeholder="Örn: Dekont okunmuyor, tarih güncel değil veya ıslak imza eksik."
+          required
+        ></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Vazgeç</button>
+        <button type="submit" class="btn-red">Reddet ve Not Gönder</button>
+      </div>
+    </form>
   </div>
+</div>
 
   <div class="modal-backdrop" id="refereeListModal" onclick="if(event.target===this) closeRefereeListModal()">
     <div class="modal-card" id="printableRefereeList">
