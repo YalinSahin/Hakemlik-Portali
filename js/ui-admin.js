@@ -1,3 +1,5 @@
+let selectedRequiredDocIds = new Set();
+
 function formatPickerDateTr(isoDate) {
   if (!isoDate) return "";
   const [y, m, d] = isoDate.split("-");
@@ -181,6 +183,7 @@ function masterAddRequiredDoc(e) {
     label,
     required: Boolean(reqCheckbox?.checked)
   });
+  state.visaDocsCustomized = true;
 
   (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
   saveState();
@@ -204,13 +207,56 @@ function toggleRequiredDocMandatory(id) {
   showToast("Zorunluluk durumu güncellendi.");
 }
 
+function toggleSelectAllRequiredDocs(checked) {
+  const list = getRequiredVisaDocs();
+  selectedRequiredDocIds = checked ? new Set(list.map(x => x.id)) : new Set();
+  renderMasterRequiredDocsList();
+}
+
+function toggleRequiredDocSelection(id, checked) {
+  if (checked) selectedRequiredDocIds.add(id);
+  else selectedRequiredDocIds.delete(id);
+  const selectAllEl = document.getElementById("masterSelectAllRequiredDocs");
+  if (selectAllEl) {
+    const total = getRequiredVisaDocs().length;
+    selectAllEl.checked = total > 0 && selectedRequiredDocIds.size === total;
+  }
+}
+
 function removeRequiredDoc(id) {
   state.requiredVisaDocs = getRequiredVisaDocs().filter(x => x.id !== id);
+  state.visaDocsCustomized = true;
+  selectedRequiredDocIds.delete(id);
+
   (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
   saveState();
   renderMasterRequiredDocsList();
   if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
+  const current = getCurrentUser();
+  if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
   showToast("Evrak listeden kaldırıldı.");
+}
+
+function removeSelectedRequiredDocs() {
+  if (!selectedRequiredDocIds.size) {
+    showToast("Silmek için en az bir evrak seçin.");
+    return;
+  }
+  const count = selectedRequiredDocIds.size;
+  state.requiredVisaDocs = getRequiredVisaDocs().filter(x => !selectedRequiredDocIds.has(x.id));
+  state.visaDocsCustomized = true;
+  selectedRequiredDocIds.clear();
+
+  const selectAllEl = document.getElementById("masterSelectAllRequiredDocs");
+  if (selectAllEl) selectAllEl.checked = false;
+
+  (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
+  saveState();
+  renderMasterRequiredDocsList();
+  if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
+  const current = getCurrentUser();
+  if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
+  showToast(`${count} evrak listeden silindi.`);
 }
 
 function renderMasterRequiredDocsList() {
@@ -218,13 +264,29 @@ function renderMasterRequiredDocsList() {
   if (!box) return;
 
   const list = getRequiredVisaDocs();
+  const validIds = new Set(list.map(x => x.id));
+  selectedRequiredDocIds = new Set([...selectedRequiredDocIds].filter(id => validIds.has(id)));
+
+  const selectAllEl = document.getElementById("masterSelectAllRequiredDocs");
+  if (selectAllEl) {
+    selectAllEl.checked = list.length > 0 && selectedRequiredDocIds.size === list.length;
+  }
+
   box.innerHTML = list.map(item => `
     <div class="applicant-row">
-      <div>
-        <strong>${item.label}</strong>
-        <span class="status-pill ${item.required ? "st-wait" : "st-ok"}" style="margin-left:8px;">
-          ${item.required ? "Zorunlu" : "İsteğe Bağlı"}
-        </span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <input
+          type="checkbox"
+          style="width:16px; height:16px; cursor:pointer;"
+          ${selectedRequiredDocIds.has(item.id) ? "checked" : ""}
+          onchange="toggleRequiredDocSelection('${item.id}', this.checked)"
+        />
+        <div>
+          <strong>${item.label}</strong>
+          <span class="status-pill ${item.required ? "st-wait" : "st-ok"}" style="margin-left:8px;">
+            ${item.required ? "Zorunlu" : "İsteğe Bağlı"}
+          </span>
+        </div>
       </div>
       <div style="display:flex; gap:6px;">
         <button type="button" class="btn-ghost" onclick="toggleRequiredDocMandatory('${item.id}')">
@@ -320,16 +382,48 @@ function setMatchApplicantStatus(matchId, username, approve) {
   showToast(approve ? "Başvuru onaylandı." : "Başvuru onayı kaldırıldı.");
 }
 
-function setDocStatus(docId, status) {
+function openRejectReasonModal(docId) {
+  const doc = (state.documents || []).find(d => d.id === docId);
+  const modal = document.getElementById("rejectReasonModal");
+  if (!doc || !modal) return;
+
+  document.getElementById("rejectDocIdInput").value = doc.id;
+  document.getElementById("rejectDocMeta").textContent =
+    `${doc.userName || getDisplayNameByKey(doc.username)} • ${doc.type || "Belge"} (${doc.fileName || "-"})`;
+  document.getElementById("rejectReasonInput").value = doc.rejectionReason || "";
+  modal.classList.add("open");
+  document.getElementById("rejectReasonInput")?.focus();
+}
+
+function closeRejectReasonModal() {
+  document.getElementById("rejectReasonModal")?.classList.remove("open");
+}
+
+function submitRejectDocReason(e) {
+  e.preventDefault();
+  const docId = document.getElementById("rejectDocIdInput")?.value || "";
+  const reason = (document.getElementById("rejectReasonInput")?.value || "").trim();
+  if (!docId || !reason) return;
+
+  setDocStatus(docId, "Reddedildi", reason);
+  closeRejectReasonModal();
+}
+
+function setDocStatus(docId, status, reason = "") {
   const doc = (state.documents || []).find(d => d.id === docId);
   if (!doc) return;
 
   doc.status = status;
-  doc.note = status === "Onaylandı"
-    ? "MHK tarafından onaylandı."
-    : status === "Reddedildi"
-      ? "MHK tarafından reddedildi."
-      : "İnceleme bekliyor.";
+  if (status === "Onaylandı") {
+    doc.rejectionReason = "";
+    doc.note = "MHK tarafından onaylandı.";
+  } else if (status === "Reddedildi") {
+    const cleanReason = String(reason || "").trim();
+    doc.rejectionReason = cleanReason;
+    doc.note = cleanReason ? `Red gerekçesi: ${cleanReason}` : "MHK tarafından reddedildi.";
+  } else {
+    doc.note = "İnceleme bekliyor.";
+  }
 
   if (typeof evaluateAndSyncVisa === "function") {
     evaluateAndSyncVisa(doc.username);
@@ -385,9 +479,13 @@ function renderMhkDocsTable() {
       : d.status === "Reddedildi"
         ? "st-reject"
         : "st-wait";
-    const fileCell = d.dataUrl && typeof openDocPreview === "function"
-      ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName || "Görüntüle"}</button>`
-      : (d.fileName || "-");
+    const previewBtn = d.dataUrl && typeof openDocPreview === "function"
+      ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">Görüntüle</button>`
+      : "";
+    const downloadBtn = d.dataUrl && typeof downloadDoc === "function"
+      ? `<button type="button" class="link-btn" style="margin-left:8px;" onclick="downloadDoc('${d.id}')">İndir</button>`
+      : "";
+    const fileCell = `${d.fileName || "-"} ${previewBtn} ${downloadBtn}`;
 
     return `
       <tr>
@@ -398,7 +496,7 @@ function renderMhkDocsTable() {
         <td><span class="status-pill ${badgeClass}">${d.status || "İnceleniyor"}</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-green" onclick="setDocStatus('${d.id}', 'Onaylandı')">Onayla</button>
-          <button type="button" class="btn-red" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
+          <button type="button" class="btn-red" onclick="openRejectReasonModal('${d.id}')">Reddet</button>
         </td>
       </tr>
     `;
@@ -494,18 +592,27 @@ function renderMhkPersonDocAccordions() {
               ? "st-ok"
               : (status === "Reddedildi" ? "st-reject" : "st-wait");
             const previewBtn = d.dataUrl && typeof openDocPreview === "function"
-              ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName || "Görüntüle"}</button>`
-              : `<span class="portal-subtitle">${d.fileName || "-"}</span>`;
+              ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">Görüntüle</button>`
+              : "";
+            const downloadBtn = d.dataUrl && typeof downloadDoc === "function"
+              ? `<button type="button" class="link-btn" style="margin-left:6px;" onclick="downloadDoc('${d.id}')">İndir</button>`
+              : "";
+            const reasonNote = status === "Reddedildi" && d.rejectionReason
+              ? `<div class="portal-subtitle" style="margin-top:3px; color:var(--red);">Not: ${d.rejectionReason}</div>`
+              : "";
             return `
               <div class="applicant-row">
                 <div>
                   <strong>${d.type || d.docType || "Belge"}</strong>
-                  <span class="portal-subtitle"> • </span>${previewBtn}<span class="portal-subtitle"> • ${d.date || "-"}</span>
+                  <span class="portal-subtitle"> • ${d.fileName || "-"} • ${d.date || "-"}</span>
                   <span class="status-pill ${pillClass}" style="margin-left:6px;">${status}</span>
+                  ${previewBtn}
+                  ${downloadBtn}
+                  ${reasonNote}
                 </div>
                 <div style="display:flex; gap:6px;">
                   <button type="button" class="btn-green" onclick="setDocStatus('${d.id}', 'Onaylandı')">Onayla</button>
-                  <button type="button" class="btn-red" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
+                  <button type="button" class="btn-red" onclick="openRejectReasonModal('${d.id}')">Reddet</button>
                 </div>
               </div>
             `;
@@ -522,35 +629,4 @@ function renderMhkPanel() {
   renderMhkPersonDocAccordions();
   renderMhkUserApprovals();
   renderMasterManageLists();
-}
-
-function setUserApprovalStatus(username, approved) {
-  const user = (state.users || []).find(u => u.username === username || u.tc === username);
-  if (!user) return;
-  user.approved = Boolean(approved);
-  saveState();
-  renderMhkUserApprovals();
-  showToast(approved ? `${user.name} başvurusu onaylandı.` : `${user.name} başvurusu reddedildi.`);
-}
-
-function renderMhkUserApprovals() {
-  const tbody = document.getElementById("mhkUserApprovalBody");
-  if (!tbody) return;
-
-  const users = (state.users || []).filter(u => u.role === "user");
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td><strong>${u.name}</strong></td>
-      <td>${u.license || "-"} • ${u.region || u.city || "-"}</td>
-      <td>
-        <span class="status-pill ${u.approved ? "st-ok" : "st-wait"}">
-          ${u.approved ? "Onaylı" : "Beklemede"}
-        </span>
-      </td>
-      <td style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn-green" onclick="setUserApprovalStatus('${u.username}', true)">Onayla</button>
-        <button type="button" class="btn-red" onclick="setUserApprovalStatus('${u.username}', false)">Reddet</button>
-      </td>
-    </tr>
-  `).join("") || `<tr><td colspan="4" class="portal-subtitle">Kayıt başvurusu bulunmuyor.</td></tr>`;
 }
