@@ -35,6 +35,38 @@ function formatPickerDateTr(isoDate) {
   return (d && m && y) ? `${d}.${m}.${y}` : isoDate;
 }
 
+function formatMatchDateRange(startIso, endIso) {
+  const startTr = formatPickerDateTr(startIso);
+  const endTr = formatPickerDateTr(endIso);
+  if (startTr && endTr && startTr !== endTr) return `${startTr} – ${endTr}`;
+  return startTr || endTr || "-";
+}
+
+function parseMatchRangeToIso(match) {
+  if (match.startDate || match.endDate) {
+    return {
+      startIso: match.startDate || "",
+      endIso: match.endDate || match.startDate || ""
+    };
+  }
+  const parts = String(match.date || "").split(/[–-]/).map(s => s.trim());
+  const toIso = tr => {
+    const m = tr.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  };
+  const startIso = toIso(parts[0] || "");
+  const endIso = toIso(parts[1] || parts[0] || "");
+  return { startIso, endIso };
+}
+
+function populateCitySelectIfNeeded(selectEl, selectedValue) {
+  if (!selectEl) return;
+  if (!selectEl.options.length && typeof TURKEY_CITIES !== "undefined") {
+    selectEl.innerHTML = TURKEY_CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+  if (selectedValue) selectEl.value = selectedValue;
+}
+
 function normalizeApplicantUsername(entry) {
   if (!entry) return "";
   if (typeof entry === "string") return entry;
@@ -88,16 +120,30 @@ function closeMatchApprovedRefereesModal() {
 function masterAddMatch(e) {
   e.preventDefault();
   const title = (document.getElementById("newMatchTitle")?.value || "").trim();
-  const rawDate = (document.getElementById("newMatchDate")?.value || "").trim();
-  const date = formatPickerDateTr(rawDate);
+  const startDate = (
+    document.getElementById("newMatchStartDate")?.value ||
+    document.getElementById("newMatchDate")?.value ||
+    ""
+  ).trim();
+  const endDate = (
+    document.getElementById("newMatchEndDate")?.value ||
+    startDate
+  ).trim();
   const city = document.getElementById("newMatchCity")?.value || "";
   const weapons = (document.getElementById("newMatchWeapons")?.value || "").trim();
-  if (!title || !date || !city || !weapons) return;
+  if (!title || !startDate || !endDate || !city || !weapons) return;
+
+  if (endDate < startDate) {
+    showToast("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+    return;
+  }
 
   state.matches.unshift({
     id: "m-" + Date.now(),
     title,
-    date,
+    startDate,
+    endDate,
+    date: formatMatchDateRange(startDate, endDate),
     city,
     weapons,
     applicants: [],
@@ -108,8 +154,63 @@ function masterAddMatch(e) {
   saveState();
   e.target.reset();
   renderMasterPanel();
-  renderMatches();
+  if (typeof renderMatches === "function") renderMatches();
+  if (typeof renderMhkPanel === "function") renderMhkPanel();
   showToast("Yeni müsabaka yayınlandı.");
+}
+
+function openEditMatchModal(matchId) {
+  const m = (state.matches || []).find(x => x.id === matchId);
+  const modal = document.getElementById("editMatchModal");
+  if (!m || !modal) return;
+
+  const { startIso, endIso } = parseMatchRangeToIso(m);
+  document.getElementById("editMatchIdInput").value = m.id;
+  document.getElementById("editMatchTitle").value = m.title || "";
+  document.getElementById("editMatchStartDate").value = startIso;
+  document.getElementById("editMatchEndDate").value = endIso;
+  document.getElementById("editMatchWeapons").value = m.weapons || "";
+  populateCitySelectIfNeeded(document.getElementById("editMatchCity"), m.city || "");
+
+  modal.classList.add("open");
+  document.getElementById("editMatchTitle")?.focus();
+}
+
+function closeEditMatchModal() {
+  document.getElementById("editMatchModal")?.classList.remove("open");
+}
+
+function submitEditMatch(e) {
+  e.preventDefault();
+  const matchId = document.getElementById("editMatchIdInput")?.value || "";
+  const m = (state.matches || []).find(x => x.id === matchId);
+  if (!m) return;
+
+  const title = (document.getElementById("editMatchTitle")?.value || "").trim();
+  const startDate = (document.getElementById("editMatchStartDate")?.value || "").trim();
+  const endDate = (document.getElementById("editMatchEndDate")?.value || "").trim();
+  const city = document.getElementById("editMatchCity")?.value || "";
+  const weapons = (document.getElementById("editMatchWeapons")?.value || "").trim();
+
+  if (!title || !startDate || !endDate || !city || !weapons) return;
+  if (endDate < startDate) {
+    showToast("Bitiş tarihi başlangıç tarihinden önce olamaz.");
+    return;
+  }
+
+  m.title = title;
+  m.startDate = startDate;
+  m.endDate = endDate;
+  m.date = formatMatchDateRange(startDate, endDate);
+  m.city = city;
+  m.weapons = weapons;
+
+  saveState();
+  closeEditMatchModal();
+  renderMasterPanel();
+  if (typeof renderMatches === "function") renderMatches();
+  if (typeof renderMhkPanel === "function") renderMhkPanel();
+  showToast("Müsabaka güncellendi.");
 }
 
 function toggleCancelMatch(matchId) {
@@ -376,18 +477,26 @@ function renderMasterRequiredDocsList() {
 function renderMasterManageLists() {
   const matchBox = document.getElementById("masterMatchManageList");
   if (matchBox) {
-    matchBox.innerHTML = (state.matches || []).map(m => `
-      <div class="applicant-row">
-        <div>
-          <strong>${m.title}</strong>
-          <span class="portal-subtitle"> • ${m.date} • ${m.city}</span>
-          ${m.cancelled ? '<span class="status-pill st-reject" style="margin-left:8px;">İptal Edildi</span>' : ""}
+    matchBox.innerHTML = (state.matches || []).map(m => {
+      const rangeText = m.startDate || m.endDate
+        ? formatMatchDateRange(m.startDate, m.endDate)
+        : (m.date || "-");
+      return `
+        <div class="applicant-row">
+          <div>
+            <strong>${m.title}</strong>
+            <span class="portal-subtitle"> • ${rangeText} • ${m.city} • ${m.weapons || "-"}</span>
+            ${m.cancelled ? '<span class="status-pill st-reject" style="margin-left:8px;">İptal Edildi</span>' : ""}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-ghost" onclick="openEditMatchModal('${m.id}')">Düzenle</button>
+            <button type="button" class="${m.cancelled ? "btn-green" : "btn-red"}" onclick="toggleCancelMatch('${m.id}')">
+              ${m.cancelled ? "Geri Al" : "İptal Et"}
+            </button>
+          </div>
         </div>
-        <button type="button" class="${m.cancelled ? "btn-green" : "btn-red"}" onclick="toggleCancelMatch('${m.id}')">
-          ${m.cancelled ? "Geri Al" : "İptal Et"}
-        </button>
-      </div>
-    `).join("") || `<div class="portal-subtitle">Kayıtlı müsabaka yok.</div>`;
+      `;
+    }).join("") || `<div class="portal-subtitle">Kayıtlı müsabaka yok.</div>`;
   }
 
   const semBox = document.getElementById("mhkSeminarManageList");
