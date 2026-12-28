@@ -403,6 +403,7 @@ function renderApp() {
   }
 
   renderNavTabs(user);
+  if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
   if (typeof renderMatches === "function") renderMatches();
   if (typeof renderSeminars === "function") renderSeminars();
   if (typeof renderUserDocuments === "function") renderUserDocuments(user);
