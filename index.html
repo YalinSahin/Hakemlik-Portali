@@ -532,7 +532,7 @@
     <section id="tab-evraklar" class="tab-panel">
       <div class="section-header">
         <h2>Hakem Vizesi ve Evrak İşlemleri</h2>
-        <span class="portal-subtitle">Tüm zorunlu belgeler MHK tarafından onaylandığında vizeniz VİZELİ olur</span>
+        <span class="portal-subtitle">Tüm zorunlu belgeler yüklendiğinde vizeniz otomatik VİZELİ olur</span>
       </div>
 
       <div class="card-box">
@@ -548,13 +548,8 @@
         </div>
 
         <div style="margin-top:14px;">
-          <strong style="font-size:13.5px;">Hakem Vizesi İçin Zorunlu Belgeler:</strong>
-          <ul class="req-doc-list">
-            <li>Vize yenileme ücret dekontu</li>
-            <li>Güncel sağlık raporu (sporcu/hakemlik yapabilir ibareli)</li>
-            <li>Adli sicil kaydı belgesi (e-Devlet çıktısı)</li>
-            <li>Yıllık vize / kural semineri katılım belgesi (varsa)</li>
-          </ul>
+          <strong style="font-size:13.5px;">Hakem Vizesi İçin Evrak Listesi:</strong>
+          <ul class="req-doc-list" id="requiredVisaDocsList"></ul>
         </div>
       </div>
 
@@ -563,16 +558,11 @@
         <form onsubmit="uploadDocument(event)" style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
           <div class="form-group" style="margin-bottom:0; min-width:210px; flex:1;">
             <label>Belge Türü</label>
-            <select id="docTypeInput">
-              <option value="Vize Yenileme Dekontu">Vize Yenileme Dekontu</option>
-              <option value="Sağlık Raporu">Sağlık Raporu</option>
-              <option value="Adli Sicil Kaydı">Adli Sicil Kaydı</option>
-              <option value="Vize Semineri Belgesi">Vize Semineri Belgesi</option>
-            </select>
+            <select id="docTypeInput" required></select>
           </div>
           <div class="form-group" style="margin-bottom:0; min-width:220px; flex:1;">
             <label>Dosya Seç (PDF / JPG / PNG)</label>
-            <input type="file" id="docFileInput" required />
+            <input type="file" id="docFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp" required />
           </div>
           <button type="submit" class="btn-blue" style="padding:10px 20px;">Gönder</button>
         </form>
@@ -721,10 +711,10 @@
             <label>Seminer Adı</label>
             <input type="text" id="newSeminarTitle" placeholder="Örn: Ulusal Kural ve Video Hakemliği Semineri" required />
           </div>
-      <div class="form-group">
-        <label>Tarih</label>
-        <input type="date" id="newSeminarDate" required />
-      </div>
+          <div class="form-group">
+            <label>Tarih</label>
+            <input type="date" id="newSeminarDate" required />
+          </div>
           <div class="form-group">
             <label>Şehir</label>
             <select id="newSeminarCity" class="city-select" required></select>
@@ -801,6 +791,22 @@
       </div>
 
       <div class="card-box">
+        <h3 class="sub-section-title">Vize Evrak Listesi Yönetimi (Master)</h3>
+        <form onsubmit="masterAddRequiredDoc(event)" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; margin-bottom:14px;">
+          <div class="form-group" style="margin-bottom:0; flex:1; min-width:220px;">
+            <label>Yeni Evrak Adı</label>
+            <input type="text" id="newRequiredDocLabel" placeholder="Örn: Güncel Fotoğraf / Lisans Dekontu" required />
+          </div>
+          <label class="checkbox-inline" style="padding-bottom:9px;">
+            <input type="checkbox" id="newRequiredDocMandatory" checked />
+            Zorunlu
+          </label>
+          <button type="submit" class="btn-blue" style="padding:10px 18px;">Listeye Ekle</button>
+        </form>
+        <div id="masterRequiredDocsList"></div>
+      </div>
+
+      <div class="card-box">
         <h3 class="sub-section-title">Hakem Vizeleme</h3>
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <p class="portal-subtitle" style="max-width:680px;">
@@ -819,10 +825,10 @@
             <label>Müsabaka Adı</label>
             <input type="text" id="newMatchTitle" placeholder="Örn: Yıldızlar Türkiye Kupası" required />
           </div>
-        <div class="form-group">
-          <label>Tarih</label>
-          <input type="date" id="newMatchDate" required />
-        </div>
+          <div class="form-group">
+            <label>Tarih</label>
+            <input type="date" id="newMatchDate" required />
+          </div>
           <div class="form-group">
             <label>Şehir</label>
             <select id="newMatchCity" class="city-select" required></select>
@@ -842,6 +848,22 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <div class="modal-backdrop" id="docPreviewModal" onclick="if(event.target===this) closeDocPreviewModal()">
+    <div class="modal-card" style="max-width:860px; width:92vw;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px;">
+        <div>
+          <h2 id="docPreviewTitle" style="font-size:17px; font-weight:700;">Belge Önizleme</h2>
+          <p id="docPreviewMeta" class="portal-subtitle"></p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a id="docPreviewNewTab" href="#" target="_blank" rel="noopener" class="btn-ghost">Yeni Sekmede Aç</a>
+          <button type="button" class="btn-ghost" onclick="closeDocPreviewModal()">Kapat</button>
+        </div>
+      </div>
+      <div id="docPreviewBody" style="min-height:360px; display:flex; align-items:center; justify-content:center; background:#f8fafc; border-radius:8px; overflow:hidden;"></div>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="refereeListModal" onclick="if(event.target===this) closeRefereeListModal()">
