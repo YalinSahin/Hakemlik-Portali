@@ -7,6 +7,51 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="css/style.css" />
 </head>
+
+  <!-- Mevcut modalların -->
+  <div class="modal-backdrop" id="refereeListModal">...</div>
+  <div class="modal-backdrop" id="docPreviewModal">...</div>
+  <div class="modal-backdrop" id="rejectReasonModal">...</div>
+
+  <!-- Buraya: Müsabaka Düzenle modalı -->
+  <div class="modal-backdrop" id="editMatchModal" onclick="if(event.target===this) closeEditMatchModal()">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="font-size:17px; font-weight:700;">Müsabakayı Düzenle</h2>
+        <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Kapat</button>
+      </div>
+      <form onsubmit="submitEditMatch(event)">
+        <input type="hidden" id="editMatchIdInput" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Müsabaka Adı</label>
+            <input type="text" id="editMatchTitle" required />
+          </div>
+          <div class="form-group">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" id="editMatchStartDate" required />
+          </div>
+          <div class="form-group">
+            <label>Bitiş Tarihi</label>
+            <input type="date" id="editMatchEndDate" required />
+          </div>
+          <div class="form-group">
+            <label>Şehir</label>
+            <select id="editMatchCity" class="city-select" required></select>
+          </div>
+          <div class="form-group">
+            <label>Silah Branşları</label>
+            <input type="text" id="editMatchWeapons" required />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Vazgeç</button>
+          <button type="submit" class="btn-blue">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
 <body>
 
   <!-- 1. GİRİŞ & KAYIT (BAŞVURU) EKRANI -->
@@ -832,14 +877,18 @@
             <input type="text" id="newMatchTitle" placeholder="Örn: Yıldızlar Türkiye Kupası" required />
           </div>
           <div class="form-group">
-            <label>Tarih</label>
-            <input type="date" id="newMatchDate" required />
+            <label>Başlangıç Tarihi</label>
+            <input type="date" id="newMatchStartDate" required />
+          </div>
+          <div class="form-group">
+            <label>Bitiş Tarihi</label>
+            <input type="date" id="newMatchEndDate" required />
           </div>
           <div class="form-group">
             <label>Şehir</label>
             <select id="newMatchCity" class="city-select" required></select>
           </div>
-          <div class="form-group">
+          <div class="form-group full">
             <label>Silah Branşları</label>
             <input type="text" id="newMatchWeapons" placeholder="Örn: Epe • Flöre • Kılıç" required />
           </div>
