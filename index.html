@@ -81,11 +81,11 @@
             </select>
           </div>
           <div class="form-group" id="regTcGroup">
-            <label>T.C. Kimlik No (Kullanıcı Adınız Olacaktır)</label>
+            <label>T.C. Kimlik No (Giriş İçin Kullanılır)</label>
             <input type="text" id="regTc" maxlength="11" placeholder="11 haneli T.C. Kimlik No" required />
           </div>
           <div class="form-group" id="regPassportGroup" style="display:none;">
-            <label>Pasaport No (Kullanıcı Adınız Olacaktır)</label>
+            <label>Pasaport No (Giriş İçin Kullanılır)</label>
             <input type="text" id="regPassport" placeholder="Pasaport Numaranız" />
           </div>
           <div class="form-group full">
@@ -221,11 +221,11 @@
       </form>
 
       <div class="quick-demo-box">
-        <div style="font-size:11.5px; color:var(--muted); font-weight:600;">PROTOTİP HIZLI GİRİŞ (KULLANICI ADI = TC):</div>
+        <div style="font-size:11.5px; color:var(--muted); font-weight:600;">PROTOTİP HIZLI GİRİŞ:</div>
         <div class="demo-btns">
-          <button type="button" class="demo-pill" onclick="quickLogin('10000000000')">👑 Master (10000000000)</button>
-          <button type="button" class="demo-pill" onclick="quickLogin('20000000000')">⚖️ MHK (20000000000)</button>
-          <button type="button" class="demo-pill" onclick="quickLogin('12345678901')">🤺 Hakem (12345678901)</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('10000000000')">👑 Federasyon Master Hesabı</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('20000000000')">⚖️ MHK Başkanlık Hesabı</button>
+          <button type="button" class="demo-pill" onclick="quickLogin('12345678901')">🤺 Yalın Şahin</button>
         </div>
       </div>
     </div>
@@ -332,11 +332,11 @@
 
               <div class="span-2 identity-inline-row">
                 <div class="form-group" id="profTcGroup" style="margin-bottom:0;">
-                  <label>T.C. Kimlik Numarası (Kullanıcı Adı)</label>
+                  <label>T.C. Kimlik Numarası</label>
                   <input type="text" id="profTc" maxlength="11" required />
                 </div>
                 <div class="form-group" id="profPassportGroup" style="display:none; margin-bottom:0;">
-                  <label>Pasaport Numarası (Kullanıcı Adı)</label>
+                  <label>Pasaport Numarası</label>
                   <input type="text" id="profPassport" />
                 </div>
                 <label class="checkbox-inline" style="padding-bottom:9px; white-space:nowrap;">
@@ -695,13 +695,6 @@
       <div class="card-box">
         <h3 class="sub-section-title">Müsabaka Görev Başvuruları (Maç Bazlı)</h3>
         <div id="mhkMatchAccordions"></div>
-
-        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <span style="font-size:13px; color:var(--muted);">Hakemlerin lisans, bölge ve vize durumunu tek ekranda incelemek için:</span>
-          <button type="button" class="calendar-link-btn" onclick="openRefereeListModal()">
-            📋 Güncel Hakem Listesi (PDF) →
-          </button>
-        </div>
       </div>
 
       <div class="card-box">
@@ -740,7 +733,12 @@
       </div>
 
       <div class="card-box">
-        <h3 class="sub-section-title">Vize ve Belge Kontrolü (Kişi Bazlı)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
+          <h3 class="sub-section-title" style="border:none; padding:0; margin:0;">Vize ve Belge Kontrolü (Kişi Bazlı)</h3>
+          <a href="#guncel-hakem-listesi" class="link-btn" onclick="event.preventDefault(); openRefereeListModal();">
+            📋 Güncel Hakem Listesi →
+          </a>
+        </div>
         <div id="mhkPersonDocAccordions"></div>
       </div>
 
@@ -749,7 +747,7 @@
         <div style="overflow-x:auto;">
           <table class="data-table">
             <thead>
-              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>Kullanıcı Adı (TC)</th><th>Durum</th><th>İşlem</th></tr>
+              <tr><th>Ad Soyad</th><th>Hakemlik Derecesi / Bölge</th><th>Durum</th><th>İşlem</th></tr>
             </thead>
             <tbody id="mhkUserApprovalBody"></tbody>
           </table>
@@ -871,7 +869,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--border); margin-bottom:16px;">
         <div>
           <h2 style="font-size:18px; font-weight:700;">Güncel Hakem Listesi</h2>
-          <p class="portal-subtitle">Türkiye Eskrim Federasyonu — Aktif Hakem ve Vize Durumu Raporu</p>
+          <p class="portal-subtitle">Türkiye Eskrim Federasyonu — Kayıtlı Hakem ve Vize Durumu Raporu</p>
         </div>
         <div class="no-print" style="display:flex; gap:8px;">
           <button type="button" class="btn-blue" onclick="window.print()">📄 PDF Al / Yazdır</button>
@@ -920,8 +918,8 @@
       </div>
       <form onsubmit="handleForgotPassword(event)">
         <div class="form-group" style="margin-bottom:12px;">
-          <label>Kullanıcı Adı (T.C. / Pasaport) veya E-Posta</label>
-          <input type="text" id="forgotIdentifier" placeholder="Örn: 12345678901 veya ad@eposta.com" required />
+          <label>T.C. Kimlik / Pasaport veya E-Posta</label>
+          <input type="text" id="forgotIdentifier" placeholder="Örn: ad@eposta.com" required />
         </div>
         <p class="portal-subtitle" style="margin-bottom:14px;">
           Prototip modunda kayıtlı hesap bulunursa sıfırlama bilgisi simüle edilir.
