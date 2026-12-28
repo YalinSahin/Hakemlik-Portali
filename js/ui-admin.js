@@ -4,6 +4,12 @@ function formatPickerDateTr(isoDate) {
   return (d && m && y) ? `${d}.${m}.${y}` : isoDate;
 }
 
+function normalizeApplicantUsername(entry) {
+  if (!entry) return "";
+  if (typeof entry === "string") return entry;
+  return String(entry.username || entry.tc || entry.user || "");
+}
+
 function masterAddMatch(e) {
   e.preventDefault();
   const title = (document.getElementById("newMatchTitle")?.value || "").trim();
@@ -99,7 +105,7 @@ function masterResetAllVisas() {
   renderMasterPanel();
   if (typeof renderMhkPanel === "function") renderMhkPanel();
   const current = getCurrentUser();
-  if (current) renderUserDocuments(current);
+  if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
   showToast("Tüm vizeler VİZESİZ olarak sıfırlandı.");
 }
 
@@ -111,6 +117,79 @@ function toggleUserPermission(username, key, checked) {
   saveState();
   if (typeof renderApp === "function") renderApp();
   showToast("Yetki güncellendi.");
+}
+
+function masterAddRequiredDoc(e) {
+  e.preventDefault();
+  const input = document.getElementById("newRequiredDocLabel");
+  const reqCheckbox = document.getElementById("newRequiredDocMandatory");
+  const label = (input?.value || "").trim();
+  if (!label) return;
+
+  const list = getRequiredVisaDocs();
+  if (list.some(x => x.label.toLowerCase() === label.toLowerCase())) {
+    showToast("Bu evrak türü zaten listede var.");
+    return;
+  }
+
+  list.push({
+    id: "doc-req-" + Date.now(),
+    label,
+    required: Boolean(reqCheckbox?.checked)
+  });
+
+  (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
+  saveState();
+  if (input) input.value = "";
+  renderMasterRequiredDocsList();
+  if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
+  const current = getCurrentUser();
+  if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
+  showToast("Vize evrak listesi güncellendi.");
+}
+
+function toggleRequiredDocMandatory(id) {
+  const list = getRequiredVisaDocs();
+  const item = list.find(x => x.id === id);
+  if (!item) return;
+  item.required = !item.required;
+  (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
+  saveState();
+  renderMasterRequiredDocsList();
+  if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
+  showToast("Zorunluluk durumu güncellendi.");
+}
+
+function removeRequiredDoc(id) {
+  state.requiredVisaDocs = getRequiredVisaDocs().filter(x => x.id !== id);
+  (state.users || []).forEach(u => evaluateAndSyncVisa(u.username));
+  saveState();
+  renderMasterRequiredDocsList();
+  if (typeof renderRequiredVisaDocsUi === "function") renderRequiredVisaDocsUi();
+  showToast("Evrak listeden kaldırıldı.");
+}
+
+function renderMasterRequiredDocsList() {
+  const box = document.getElementById("masterRequiredDocsList");
+  if (!box) return;
+
+  const list = getRequiredVisaDocs();
+  box.innerHTML = list.map(item => `
+    <div class="applicant-row">
+      <div>
+        <strong>${item.label}</strong>
+        <span class="status-pill ${item.required ? "st-wait" : "st-ok"}" style="margin-left:8px;">
+          ${item.required ? "Zorunlu" : "İsteğe Bağlı"}
+        </span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-ghost" onclick="toggleRequiredDocMandatory('${item.id}')">
+          ${item.required ? "İsteğe Bağlı Yap" : "Zorunlu Yap"}
+        </button>
+        <button type="button" class="btn-red" onclick="removeRequiredDoc('${item.id}')">Sil</button>
+      </div>
+    </div>
+  `).join("") || `<div class="portal-subtitle">Tanımlı evrak yok.</div>`;
 }
 
 function renderMasterManageLists() {
@@ -175,6 +254,7 @@ function renderMasterUsersTable() {
 function renderMasterPanel() {
   renderMasterManageLists();
   renderMasterUsersTable();
+  renderMasterRequiredDocsList();
 }
 
 function setMatchApplicantStatus(matchId, username, approve) {
@@ -187,7 +267,7 @@ function setMatchApplicantStatus(matchId, username, approve) {
   if (approve) {
     if (!match.approvedApplicants.includes(username)) match.approvedApplicants.push(username);
   } else {
-    match.approvedApplicants = match.approvedApplicants.filter(u => u !== username);
+    match.approvedApplicants = match.approvedApplicants.filter(u => normalizeApplicantUsername(u) !== username);
   }
 
   saveState();
@@ -207,12 +287,13 @@ function setDocStatus(docId, status) {
       ? "MHK tarafından reddedildi."
       : "İnceleme bekliyor.";
 
-  if (typeof syncUserVisaFromDocs === "function") {
-    syncUserVisaFromDocs(doc.username);
+  if (typeof evaluateAndSyncVisa === "function") {
+    evaluateAndSyncVisa(doc.username);
   }
 
   saveState();
   renderMhkPanel();
+  renderMasterUsersTable();
   const current = getCurrentUser();
   if (current && typeof renderUserDocuments === "function") renderUserDocuments(current);
   showToast(`Belge durumu "${status}" olarak güncellendi.`);
@@ -229,12 +310,15 @@ function renderMhkDocsTable() {
       : d.status === "Reddedildi"
         ? "st-reject"
         : "st-wait";
+    const fileCell = d.dataUrl && typeof openDocPreview === "function"
+      ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName || "Görüntüle"}</button>`
+      : (d.fileName || "-");
 
     return `
       <tr>
         <td><strong>${d.userName || d.username}</strong><div class="portal-subtitle">${d.username}</div></td>
         <td>${d.type || "-"}</td>
-        <td>${d.fileName || "-"}</td>
+        <td>${fileCell}</td>
         <td>${d.date || "-"}</td>
         <td><span class="status-pill ${badgeClass}">${d.status || "İnceleniyor"}</span></td>
         <td style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -247,34 +331,43 @@ function renderMhkDocsTable() {
 }
 
 function renderMhkMatchApplications() {
-  const container = document.getElementById("mhkMatchApplicationsList");
+  const container =
+    document.getElementById("mhkMatchAccordions") ||
+    document.getElementById("mhkMatchApplicationsList");
   if (!container) return;
 
-  const matches = state.matches || [];
-  const users = state.users || [];
-  const docs = state.documents || [];
+  const matches = Array.isArray(state?.matches) ? state.matches : [];
+  const users = Array.isArray(state?.users) ? state.users : [];
+  const docs = Array.isArray(state?.documents) ? state.documents : [];
 
   container.innerHTML = matches.map(m => {
-    const applicants = Array.isArray(m.applicants) ? m.applicants : [];
-    const approved = Array.isArray(m.approvedApplicants) ? m.approvedApplicants : [];
+    const applicants = (Array.isArray(m.applicants) ? m.applicants : [])
+      .map(normalizeApplicantUsername)
+      .filter(Boolean);
+
+    const approved = (Array.isArray(m.approvedApplicants) ? m.approvedApplicants : [])
+      .map(normalizeApplicantUsername);
 
     const rowsHtml = applicants.length
       ? applicants.map(username => {
-          const user = users.find(u => u.username === username);
+          const user = users.find(u => u.username === username || u.tc === username);
           const isApproved = approved.includes(username);
-          const userDocs = docs.filter(d => d.username === username);
+          const userDocs = docs.filter(d => d.username === username || d.tc === username);
 
           const docsHtml = userDocs.length
             ? userDocs.map(d => {
-                const pillClass = d.status === "Onaylandı"
+                const status = d.status || "İnceleniyor";
+                const pillClass = status === "Onaylandı"
                   ? "st-ok"
-                  : d.status === "Reddedildi"
-                    ? "st-reject"
-                    : "st-wait";
+                  : (status === "Reddedildi" ? "st-reject" : "st-wait");
+                const previewBtn = d.dataUrl && typeof openDocPreview === "function"
+                  ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName || "Görüntüle"}</button>`
+                  : `<span class="portal-subtitle">${d.fileName || ""}</span>`;
                 return `
                   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:12.5px;">
-                    <span class="status-pill ${pillClass}">${d.type}: ${d.status}</span>
-                    <span class="portal-subtitle">${d.fileName || ""} (${d.date || ""})</span>
+                    <span class="status-pill ${pillClass}">${d.type || "Belge"}: ${status}</span>
+                    ${previewBtn}
+                    <span class="portal-subtitle">(${d.date || ""})</span>
                     <button type="button" class="btn-green" style="padding:3px 8px; font-size:11.5px;" onclick="setDocStatus('${d.id}', 'Onaylandı')">Belge Onayla</button>
                     <button type="button" class="btn-red" style="padding:3px 8px; font-size:11.5px;" onclick="setDocStatus('${d.id}', 'Reddedildi')">Reddet</button>
                   </div>
@@ -288,6 +381,9 @@ function renderMhkMatchApplications() {
                 <div>
                   <strong>${user ? user.name : username}</strong>
                   <span class="portal-subtitle"> • ${username} • ${user?.license || "-"}</span>
+                  <span class="status-pill ${user?.visaActive ? "st-ok" : "st-reject"}" style="margin-left:6px;">
+                    ${user?.visaActive ? "VİZELİ" : "VİZESİZ"}
+                  </span>
                   <span class="status-pill ${isApproved ? "st-ok" : "st-wait"}" style="margin-left:6px;">
                     ${isApproved ? "Onaylandı" : "Beklemede"}
                   </span>
@@ -350,11 +446,14 @@ function renderMhkPersonDocAccordions() {
             const pillClass = status === "Onaylandı"
               ? "st-ok"
               : (status === "Reddedildi" ? "st-reject" : "st-wait");
+            const previewBtn = d.dataUrl && typeof openDocPreview === "function"
+              ? `<button type="button" class="link-btn" onclick="openDocPreview('${d.id}')">${d.fileName || "Görüntüle"}</button>`
+              : `<span class="portal-subtitle">${d.fileName || "-"}</span>`;
             return `
               <div class="applicant-row">
                 <div>
                   <strong>${d.type || d.docType || "Belge"}</strong>
-                  <span class="portal-subtitle"> • ${d.fileName || "-"} • ${d.date || "-"}</span>
+                  <span class="portal-subtitle"> • </span>${previewBtn}<span class="portal-subtitle"> • ${d.date || "-"}</span>
                   <span class="status-pill ${pillClass}" style="margin-left:6px;">${status}</span>
                 </div>
                 <div style="display:flex; gap:6px;">
