@@ -143,25 +143,6 @@ function mountSvgInto(mountId) {
   }
 }
 
-  if (typeof TURKEY_81_SVG === "string" && TURKEY_81_SVG.includes("data-city")) {
-    mount.innerHTML = TURKEY_81_SVG;
-    if (typeof normalizeTurkeySvgPaths === "function") {
-      normalizeTurkeySvgPaths(mount);
-    }
-    mount.dataset.mounted = "1";
-    return;
-  }
-
-  // Gerçek 81 il SVG verisi eklenene kadar geçici yer tutucu
-  mount.innerHTML = `
-    <svg viewBox="0 0 240 120" role="img" aria-label="Türkiye Haritası">
-      <path data-city="Ankara" d="M20 20 H110 V100 H20 Z" />
-      <path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" />
-    </svg>
-  `;
-  mount.dataset.mounted = "1";
-}
-
 function applyChoroplethToMap({ mountId, legendId, hoverId, roleLabel, byCityCount }) {
   mountSvgInto(mountId);
   const mount = document.getElementById(mountId);
