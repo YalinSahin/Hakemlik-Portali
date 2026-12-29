@@ -1100,3 +1100,44 @@ table.data-table th {
     flex-wrap: wrap;
   }
 }
+
+/* Eskrim sayfası: her satırda HARİTA SOLDA, TABLO SAĞDA */
+#tab-turkiyeEskrim .eskrim-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+  margin-bottom: 18px !important;
+}
+
+#tab-turkiyeEskrim .eskrim-map-card {
+  grid-column: 1 !important;
+  margin: 0 !important;
+}
+
+#tab-turkiyeEskrim .eskrim-stat-card {
+  grid-column: 2 !important;
+  margin: 0 !important;
+}
+
+#tab-turkiyeEskrim .eskrim-header-actions {
+  display: flex !important;
+  gap: 8px !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+}
+
+#tab-turkiyeEskrim .eskrim-header-actions select {
+  width: auto !important;
+  min-width: 190px !important;
+}
+
+@media (max-width: 960px) {
+  #tab-turkiyeEskrim .eskrim-row {
+    grid-template-columns: 1fr !important;
+  }
+  #tab-turkiyeEskrim .eskrim-map-card,
+  #tab-turkiyeEskrim .eskrim-stat-card {
+    grid-column: 1 !important;
+  }
+}
