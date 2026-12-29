@@ -3,6 +3,14 @@ let selectedEskrimCity = "";
 const ESKRIM_REFEREE_LEVELS = ["Aday", "İl", "Ulusal", "Uluslararası"];
 const ESKRIM_COACH_LEVELS = ["1. Kademe", "2. Kademe", "3. Kademe", "4. Kademe", "5. Kademe"];
 
+function getEskrimCityList() {
+  if (Array.isArray(window.TURKISH_CITIES)) return window.TURKISH_CITIES;
+  if (typeof TURKISH_CITIES !== "undefined" && Array.isArray(TURKISH_CITIES)) return TURKISH_CITIES;
+  if (Array.isArray(window.TURKEY_CITIES)) return window.TURKEY_CITIES;
+  if (typeof TURKEY_CITIES !== "undefined" && Array.isArray(TURKEY_CITIES)) return TURKEY_CITIES;
+  return [];
+}
+
 function normalizeCityTr(val) {
   const raw = String(val || "").trim();
   if (!raw) return "";
@@ -11,24 +19,24 @@ function normalizeCityTr(val) {
 }
 
 function getUserCityKey(user) {
-  return normalizeCityTr(user.city || user.region || "");
+  return normalizeCityTr(user?.city || user?.region || "");
 }
 
 function isRefereeUser(user) {
-  return Boolean(user.duties?.referee) || user.role === "user";
+  return Boolean(user?.duties?.referee) || user?.role === "user";
 }
 
 function isCoachUser(user) {
-  return Boolean(user.duties?.coach);
+  return Boolean(user?.duties?.coach);
 }
 
 function getRefereeLevel(user) {
-  const lvl = user.roleDetails?.refereeLevel || user.license || "Aday";
+  const lvl = user?.roleDetails?.refereeLevel || user?.license || "Aday";
   return ESKRIM_REFEREE_LEVELS.includes(lvl) ? lvl : "Aday";
 }
 
 function getCoachLevel(user) {
-  const lvl = user.roleDetails?.coachLevel || user.coachDegree || "1. Kademe";
+  const lvl = user?.roleDetails?.coachLevel || user?.coachDegree || "1. Kademe";
   return ESKRIM_COACH_LEVELS.includes(lvl) ? lvl : "1. Kademe";
 }
 
@@ -92,10 +100,12 @@ function renderLevelRows(tbodyId, levels, counts, total) {
 
 function populateEskrimCityFilter() {
   const select = document.getElementById("eskrimCityFilter");
-  if (!select || typeof TURKEY_CITIES === "undefined") return;
-  if (select.options.length > 1) return;
+  if (!select || select.options.length > 1) return;
 
-  const opts = TURKEY_CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  const cities = getEskrimCityList();
+  if (!cities.length) return;
+
+  const opts = cities.map(c => `<option value="${c}">${c}</option>`).join("");
   select.insertAdjacentHTML("beforeend", opts);
 }
 
@@ -123,7 +133,25 @@ function renderEskrimLegend(maxCount) {
   `).join("");
 }
 
+function ensureEskrimMapMounted() {
+  const mount = document.getElementById("turkeyChoroplethMount");
+  if (!mount) return;
+  if (typeof mountTurkeyMapSvgOnce === "function") {
+    mountTurkeyMapSvgOnce();
+    return;
+  }
+  if (!mount.querySelector("path[data-city]")) {
+    mount.innerHTML = `
+      <svg viewBox="0 0 240 120" role="img" aria-label="Türkiye Haritası">
+        <path data-city="Ankara" d="M20 20 H110 V100 H20 Z" />
+        <path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" />
+      </svg>
+    `;
+  }
+}
+
 function applyChoroplethToSvg(byCityTotal) {
+  ensureEskrimMapMounted();
   const mount = document.getElementById("turkeyChoroplethMount");
   if (!mount) return;
 
@@ -156,7 +184,8 @@ function applyChoroplethToSvg(byCityTotal) {
 
 function renderTurkiyeEskrimPage() {
   populateEskrimCityFilter();
-  const stats = buildEskrimStats(state.users || [], selectedEskrimCity);
+  const users = typeof state !== "undefined" && Array.isArray(state?.users) ? state.users : [];
+  const stats = buildEskrimStats(users, selectedEskrimCity);
   const scopeText = selectedEskrimCity ? selectedEskrimCity : "Türkiye Geneli";
 
   const scopeEl = document.getElementById("eskrimScopeLabel");
