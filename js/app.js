@@ -375,14 +375,8 @@ function renderNavTabs(user) {
 }
 
 function ensureTurkeyMapMounted() {
-  const mount = document.getElementById("turkeyChoroplethMount");
-  if (!mount) return;
   if (typeof mountTurkeyMapSvgOnce === "function") {
     mountTurkeyMapSvgOnce();
-    return;
-  }
-  if (!mount.querySelector("path[data-city]")) {
-    mount.innerHTML = `<svg viewBox="0 0 240 120"><path data-city="Ankara" d="M20 20 H110 V100 H20 Z" /><path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" /></svg>`;
   }
 }
 
