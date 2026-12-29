@@ -138,8 +138,10 @@ function renderEskrimLegend(legendId, maxCount) {
 }
 
 function mountSvgInto(mountId) {
-  const mount = document.getElementById(mountId);
-  if (!mount || mount.dataset.mounted === "1") return;
+  if (typeof mountTurkeyMapSvgInto === "function") {
+    mountTurkeyMapSvgInto(mountId);
+  }
+}
 
   if (typeof TURKEY_81_SVG === "string" && TURKEY_81_SVG.includes("data-city")) {
     mount.innerHTML = TURKEY_81_SVG;
