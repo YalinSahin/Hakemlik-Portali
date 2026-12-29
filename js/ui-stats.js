@@ -42,7 +42,8 @@ function getCoachLevel(user) {
 
 function buildEskrimStats(users, cityFilter = "") {
   const targetKey = normalizeCityTr(cityFilter);
-  const byCityTotal = new Map();
+  const byCityReferee = new Map();
+  const byCityCoach = new Map();
 
   const refCounts = Object.fromEntries(ESKRIM_REFEREE_LEVELS.map(l => [l, 0]));
   const coachCounts = Object.fromEntries(ESKRIM_COACH_LEVELS.map(l => [l, 0]));
@@ -52,8 +53,11 @@ function buildEskrimStats(users, cityFilter = "") {
     const isRef = isRefereeUser(u);
     const isCoach = isCoachUser(u);
 
-    if (cityKey && (isRef || isCoach)) {
-      byCityTotal.set(cityKey, (byCityTotal.get(cityKey) || 0) + 1);
+    if (cityKey && isRef) {
+      byCityReferee.set(cityKey, (byCityReferee.get(cityKey) || 0) + 1);
+    }
+    if (cityKey && isCoach) {
+      byCityCoach.set(cityKey, (byCityCoach.get(cityKey) || 0) + 1);
     }
 
     if (targetKey && cityKey !== targetKey) return;
@@ -65,7 +69,7 @@ function buildEskrimStats(users, cityFilter = "") {
   const refTotal = Object.values(refCounts).reduce((a, b) => a + b, 0);
   const coachTotal = Object.values(coachCounts).reduce((a, b) => a + b, 0);
 
-  return { byCityTotal, refCounts, refTotal, coachCounts, coachTotal };
+  return { byCityReferee, byCityCoach, refCounts, refTotal, coachCounts, coachTotal };
 }
 
 function getChoroplethColor(count, maxCount) {
@@ -116,8 +120,8 @@ function selectEskrimCity(cityName) {
   renderTurkiyeEskrimPage();
 }
 
-function renderEskrimLegend(maxCount) {
-  const el = document.getElementById("eskrimLegend");
+function renderEskrimLegend(legendId, maxCount) {
+  const el = document.getElementById(legendId);
   if (!el) return;
   const stops = [
     { label: "0", color: "#eef2f7" },
@@ -133,53 +137,59 @@ function renderEskrimLegend(maxCount) {
   `).join("");
 }
 
-function ensureEskrimMapMounted() {
-  const mount = document.getElementById("turkeyChoroplethMount");
-  if (!mount) return;
-  if (typeof mountTurkeyMapSvgOnce === "function") {
-    mountTurkeyMapSvgOnce();
+function mountSvgInto(mountId) {
+  const mount = document.getElementById(mountId);
+  if (!mount || mount.dataset.mounted === "1") return;
+
+  if (typeof TURKEY_81_SVG === "string" && TURKEY_81_SVG.includes("data-city")) {
+    mount.innerHTML = TURKEY_81_SVG;
+    if (typeof normalizeTurkeySvgPaths === "function") {
+      normalizeTurkeySvgPaths(mount);
+    }
+    mount.dataset.mounted = "1";
     return;
   }
-  if (!mount.querySelector("path[data-city]")) {
-    mount.innerHTML = `
-      <svg viewBox="0 0 240 120" role="img" aria-label="Türkiye Haritası">
-        <path data-city="Ankara" d="M20 20 H110 V100 H20 Z" />
-        <path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" />
-      </svg>
-    `;
-  }
+
+  // Gerçek 81 il SVG verisi eklenene kadar geçici yer tutucu
+  mount.innerHTML = `
+    <svg viewBox="0 0 240 120" role="img" aria-label="Türkiye Haritası">
+      <path data-city="Ankara" d="M20 20 H110 V100 H20 Z" />
+      <path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" />
+    </svg>
+  `;
+  mount.dataset.mounted = "1";
 }
 
-function applyChoroplethToSvg(byCityTotal) {
-  ensureEskrimMapMounted();
-  const mount = document.getElementById("turkeyChoroplethMount");
+function applyChoroplethToMap({ mountId, legendId, hoverId, roleLabel, byCityCount }) {
+  mountSvgInto(mountId);
+  const mount = document.getElementById(mountId);
   if (!mount) return;
 
   const paths = mount.querySelectorAll("path[data-city]");
   if (!paths.length) return;
 
-  const values = Array.from(byCityTotal.values());
+  const values = Array.from(byCityCount.values());
   const maxCount = values.length ? Math.max(...values) : 0;
   const selectedKey = normalizeCityTr(selectedEskrimCity);
 
   paths.forEach(p => {
     const cityName = p.getAttribute("data-city") || "";
     const key = normalizeCityTr(cityName);
-    const count = byCityTotal.get(key) || 0;
+    const count = byCityCount.get(key) || 0;
 
     p.style.fill = getChoroplethColor(count, maxCount);
     p.classList.toggle("is-selected", Boolean(selectedKey && key === selectedKey));
 
     p.onmouseenter = () => {
-      const info = document.getElementById("eskrimHoverInfo");
-      if (info) info.textContent = `${cityName}: ${count} kayıtlı hakem/antrenör`;
+      const info = document.getElementById(hoverId);
+      if (info) info.textContent = `${cityName}: ${count} ${roleLabel}`;
     };
     p.onclick = () => {
       selectEskrimCity(selectedKey === key ? "" : cityName);
     };
   });
 
-  renderEskrimLegend(maxCount);
+  renderEskrimLegend(legendId, maxCount);
 }
 
 function renderTurkiyeEskrimPage() {
@@ -191,12 +201,32 @@ function renderTurkiyeEskrimPage() {
   const scopeEl = document.getElementById("eskrimScopeLabel");
   if (scopeEl) scopeEl.textContent = `Kapsam: ${scopeText}`;
 
-  const refBadge = document.getElementById("eskrimRefereeScopeBadge");
-  const coachBadge = document.getElementById("eskrimCoachScopeBadge");
-  if (refBadge) refBadge.textContent = scopeText;
-  if (coachBadge) coachBadge.textContent = scopeText;
+  [
+    "eskrimRefereeMapBadge",
+    "eskrimRefereeScopeBadge",
+    "eskrimCoachMapBadge",
+    "eskrimCoachScopeBadge"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = scopeText;
+  });
 
   renderLevelRows("eskrimRefereeTableBody", ESKRIM_REFEREE_LEVELS, stats.refCounts, stats.refTotal);
   renderLevelRows("eskrimCoachTableBody", ESKRIM_COACH_LEVELS, stats.coachCounts, stats.coachTotal);
-  applyChoroplethToSvg(stats.byCityTotal);
+
+  applyChoroplethToMap({
+    mountId: "turkeyRefereeMapMount",
+    legendId: "eskrimRefereeLegend",
+    hoverId: "eskrimRefereeHoverInfo",
+    roleLabel: "hakem",
+    byCityCount: stats.byCityReferee
+  });
+
+  applyChoroplethToMap({
+    mountId: "turkeyCoachMapMount",
+    legendId: "eskrimCoachLegend",
+    hoverId: "eskrimCoachHoverInfo",
+    roleLabel: "antrenör",
+    byCityCount: stats.byCityCoach
+  });
 }
