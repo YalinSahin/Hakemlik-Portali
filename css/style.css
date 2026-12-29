@@ -994,22 +994,30 @@ table.data-table th {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
-.eskrim-grid {
+.eskrim-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.eskrim-header-actions select {
+  width: auto;
+  min-width: 190px;
+}
+
+.eskrim-row {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  margin-bottom: 18px;
 }
 
-.eskrim-tables-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
+.eskrim-map-card,
 .eskrim-stat-card {
   margin: 0;
 }
@@ -1034,6 +1042,10 @@ table.data-table th {
 .eskrim-total-row td {
   border-top: 2px solid var(--border, #cbd5e1);
   background: rgba(15, 23, 42, 0.03);
+}
+
+.eskrim-hover-info {
+  margin-top: 8px;
 }
 
 .turkey-map-mount svg {
@@ -1081,7 +1093,10 @@ table.data-table th {
 }
 
 @media (max-width: 960px) {
-  .eskrim-grid {
+  .eskrim-row {
     grid-template-columns: 1fr;
+  }
+  .eskrim-header-actions {
+    flex-wrap: wrap;
   }
 }
