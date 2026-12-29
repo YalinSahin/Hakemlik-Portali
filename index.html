@@ -863,65 +863,82 @@
       </div>
     </section>
 
-    <section id="tab-turkiyeEskrim" class="tab-panel" >
-      <div class="eskrim-page-header">
-        <div>
-          <h2 class="section-title" style="margin:0;">Türkiye'de Eskrim</h2>
-          <p class="portal-subtitle" id="eskrimScopeLabel">Kapsam: Türkiye Geneli</p>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-          <select id="eskrimCityFilter" onchange="selectEskrimCity(this.value)">
-            <option value="">Tüm Türkiye (81 İl)</option>
-          </select>
-          <button type="button" class="btn-ghost" onclick="selectEskrimCity('')">Genel Görünüme Dön</button>
-        </div>
-      </div>
-
-      <div class="eskrim-grid">
-        <div class="card-box eskrim-map-card">
-          <div id="turkeyChoroplethMount" class="turkey-map-mount"></div>
-          <div class="eskrim-legend" id="eskrimLegend"></div>
-          <div class="portal-subtitle" id="eskrimHoverInfo" style="margin-top:8px;">
-            Bir ilin üzerine gelin veya tıklayın.
-          </div>
-        </div>
-
-        <div class="eskrim-tables-col">
-          <div class="card-box eskrim-stat-card">
-            <div class="eskrim-card-head">
-              <h3>Hakemlik Seviyeleri</h3>
-              <span class="stats-pill" id="eskrimRefereeScopeBadge">Türkiye</span>
-            </div>
-            <table class="data-table eskrim-level-table">
-              <thead>
-                <tr>
-                  <th>Seviye</th>
-                  <th style="text-align:right;">Kişi Sayısı</th>
-                </tr>
-              </thead>
-              <tbody id="eskrimRefereeTableBody"></tbody>
-            </table>
-          </div>
-
-          <div class="card-box eskrim-stat-card">
-            <div class="eskrim-card-head">
-              <h3>Antrenörlük Seviyeleri</h3>
-              <span class="stats-pill" id="eskrimCoachScopeBadge">Türkiye</span>
-            </div>
-            <table class="data-table eskrim-level-table">
-              <thead>
-                <tr>
-                  <th>Seviye</th>
-                  <th style="text-align:right;">Kişi Sayısı</th>
-                </tr>
-              </thead>
-              <tbody id="eskrimCoachTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
+<section id="tab-turkiyeEskrim" class="tab-panel">
+  <div class="eskrim-page-header">
+    <div>
+      <h2 class="section-title" style="margin:0;">Türkiye'de Eskrim</h2>
+      <p class="portal-subtitle" id="eskrimScopeLabel">Kapsam: Türkiye Geneli</p>
+    </div>
+    <div class="eskrim-header-actions">
+      <select id="eskrimCityFilter" onchange="selectEskrimCity(this.value)">
+        <option value="">Tüm Türkiye (81 İl)</option>
+      </select>
+      <button type="button" class="btn-ghost" onclick="selectEskrimCity('')">Genel Görünüme Dön</button>
+    </div>
   </div>
+
+  <!-- 1. SATIR: HAKEM HARİTASI + TABLOSU -->
+  <div class="eskrim-row">
+    <div class="card-box eskrim-map-card">
+      <div class="eskrim-card-head">
+        <h3>Hakem Dağılım Haritası</h3>
+        <span class="stats-pill" id="eskrimRefereeMapBadge">Türkiye</span>
+      </div>
+      <div id="turkeyRefereeMapMount" class="turkey-map-mount"></div>
+      <div class="eskrim-legend" id="eskrimRefereeLegend"></div>
+      <div class="portal-subtitle eskrim-hover-info" id="eskrimRefereeHoverInfo">
+        Bir ilin üzerine gelin veya tıklayın.
+      </div>
+    </div>
+
+    <div class="card-box eskrim-stat-card">
+      <div class="eskrim-card-head">
+        <h3>Hakemlik Seviyeleri</h3>
+        <span class="stats-pill" id="eskrimRefereeScopeBadge">Türkiye</span>
+      </div>
+      <table class="data-table eskrim-level-table">
+        <thead>
+          <tr>
+            <th>Seviye</th>
+            <th style="text-align:right;">Kişi Sayısı</th>
+          </tr>
+        </thead>
+        <tbody id="eskrimRefereeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. SATIR: ANTRENÖR HARİTASI + TABLOSU -->
+  <div class="eskrim-row">
+    <div class="card-box eskrim-map-card">
+      <div class="eskrim-card-head">
+        <h3>Antrenör Dağılım Haritası</h3>
+        <span class="stats-pill" id="eskrimCoachMapBadge">Türkiye</span>
+      </div>
+      <div id="turkeyCoachMapMount" class="turkey-map-mount"></div>
+      <div class="eskrim-legend" id="eskrimCoachLegend"></div>
+      <div class="portal-subtitle eskrim-hover-info" id="eskrimCoachHoverInfo">
+        Bir ilin üzerine gelin veya tıklayın.
+      </div>
+    </div>
+
+    <div class="card-box eskrim-stat-card">
+      <div class="eskrim-card-head">
+        <h3>Antrenörlük Seviyeleri</h3>
+        <span class="stats-pill" id="eskrimCoachScopeBadge">Türkiye</span>
+      </div>
+      <table class="data-table eskrim-level-table">
+        <thead>
+          <tr>
+            <th>Seviye</th>
+            <th style="text-align:right;">Kişi Sayısı</th>
+          </tr>
+        </thead>
+        <tbody id="eskrimCoachTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 
   <!-- MODALLAR -->
   <div class="modal-backdrop" id="docPreviewModal" onclick="if(event.target===this) closeDocPreviewModal()">
