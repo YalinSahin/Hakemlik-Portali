@@ -42,11 +42,20 @@ function isValidTurkishIbanFormat(value) {
   return /^TR\d{24}$/.test(compact);
 }
 
+function getCityCatalog() {
+  if (Array.isArray(window.TURKISH_CITIES)) return window.TURKISH_CITIES;
+  if (typeof TURKISH_CITIES !== "undefined" && Array.isArray(TURKISH_CITIES)) return TURKISH_CITIES;
+  if (Array.isArray(window.TURKEY_CITIES)) return window.TURKEY_CITIES;
+  if (typeof TURKEY_CITIES !== "undefined" && Array.isArray(TURKEY_CITIES)) return TURKEY_CITIES;
+  return [];
+}
+
 function populateCityDropdowns() {
+  const cities = getCityCatalog();
   document.querySelectorAll("select.city-select").forEach(sel => {
     const currentVal = sel.value;
     sel.innerHTML = `<option value="">Şehir seçiniz...</option>` +
-      TURKISH_CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+      cities.map(c => `<option value="${c}">${c}</option>`).join("");
     if (currentVal) sel.value = currentVal;
   });
 }
@@ -337,6 +346,7 @@ function renderNavTabs(user) {
   }
   if (user.role === "master") {
     otherTabs.push({ id: "master-panel", label: "👑 Master Yetki Yönetimi" });
+    otherTabs.push({ id: "turkiyeEskrim", label: "🗺️ Türkiye'de Eskrim" });
   }
 
   const allTabs = [...commonTabs, ...otherTabs];
@@ -364,14 +374,39 @@ function renderNavTabs(user) {
   switchTab(activeTab);
 }
 
+function ensureTurkeyMapMounted() {
+  const mount = document.getElementById("turkeyChoroplethMount");
+  if (!mount) return;
+  if (typeof mountTurkeyMapSvgOnce === "function") {
+    mountTurkeyMapSvgOnce();
+    return;
+  }
+  if (!mount.querySelector("path[data-city]")) {
+    mount.innerHTML = `<svg viewBox="0 0 240 120"><path data-city="Ankara" d="M20 20 H110 V100 H20 Z" /><path data-city="İstanbul" d="M120 20 H220 V100 H120 Z" /></svg>`;
+  }
+}
+
 function switchTab(tabId) {
   window.activePortalTab = tabId;
-  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => {
+    p.classList.remove("active");
+    p.style.display = "none";
+  });
   document.querySelectorAll(".tab-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.tab === tabId);
   });
   const panel = document.getElementById("tab-" + tabId);
-  if (panel) panel.classList.add("active");
+  if (panel) {
+    panel.classList.add("active");
+    panel.style.display = "block";
+  }
+
+  if (tabId === "turkiyeEskrim") {
+    ensureTurkeyMapMounted();
+    if (typeof renderTurkiyeEskrimPage === "function") {
+      renderTurkiyeEskrimPage();
+    }
+  }
 }
 
 function renderApp() {
@@ -423,6 +458,10 @@ function renderApp() {
     if (typeof renderMasterPanel === "function") renderMasterPanel();
     if (typeof renderMasterUsersTable === "function") renderMasterUsersTable();
     if (typeof renderMasterManageLists === "function") renderMasterManageLists();
+    if (window.activePortalTab === "turkiyeEskrim") {
+      ensureTurkeyMapMounted();
+      if (typeof renderTurkiyeEskrimPage === "function") renderTurkiyeEskrimPage();
+    }
   }
 }
 
