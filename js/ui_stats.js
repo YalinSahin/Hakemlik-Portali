@@ -1,0 +1,173 @@
+let selectedEskrimCity = "";
+
+const ESKRIM_REFEREE_LEVELS = ["Aday", "İl", "Ulusal", "Uluslararası"];
+const ESKRIM_COACH_LEVELS = ["1. Kademe", "2. Kademe", "3. Kademe", "4. Kademe", "5. Kademe"];
+
+function normalizeCityTr(val) {
+  const raw = String(val || "").trim();
+  if (!raw) return "";
+  const base = raw.split("/")[0].trim();
+  return base.toLocaleLowerCase("tr-TR");
+}
+
+function getUserCityKey(user) {
+  return normalizeCityTr(user.city || user.region || "");
+}
+
+function isRefereeUser(user) {
+  return Boolean(user.duties?.referee) || user.role === "user";
+}
+
+function isCoachUser(user) {
+  return Boolean(user.duties?.coach);
+}
+
+function getRefereeLevel(user) {
+  const lvl = user.roleDetails?.refereeLevel || user.license || "Aday";
+  return ESKRIM_REFEREE_LEVELS.includes(lvl) ? lvl : "Aday";
+}
+
+function getCoachLevel(user) {
+  const lvl = user.roleDetails?.coachLevel || user.coachDegree || "1. Kademe";
+  return ESKRIM_COACH_LEVELS.includes(lvl) ? lvl : "1. Kademe";
+}
+
+function buildEskrimStats(users, cityFilter = "") {
+  const targetKey = normalizeCityTr(cityFilter);
+  const byCityTotal = new Map();
+
+  const refCounts = Object.fromEntries(ESKRIM_REFEREE_LEVELS.map(l => [l, 0]));
+  const coachCounts = Object.fromEntries(ESKRIM_COACH_LEVELS.map(l => [l, 0]));
+
+  (users || []).forEach(u => {
+    const cityKey = getUserCityKey(u);
+    const isRef = isRefereeUser(u);
+    const isCoach = isCoachUser(u);
+
+    if (cityKey && (isRef || isCoach)) {
+      byCityTotal.set(cityKey, (byCityTotal.get(cityKey) || 0) + 1);
+    }
+
+    if (targetKey && cityKey !== targetKey) return;
+
+    if (isRef) refCounts[getRefereeLevel(u)] += 1;
+    if (isCoach) coachCounts[getCoachLevel(u)] += 1;
+  });
+
+  const refTotal = Object.values(refCounts).reduce((a, b) => a + b, 0);
+  const coachTotal = Object.values(coachCounts).reduce((a, b) => a + b, 0);
+
+  return { byCityTotal, refCounts, refTotal, coachCounts, coachTotal };
+}
+
+function getChoroplethColor(count, maxCount) {
+  if (!count || maxCount <= 0) return "#eef2f7";
+  const ratio = count / maxCount;
+  if (ratio <= 0.2) return "#bfdbfe";
+  if (ratio <= 0.45) return "#93c5fd";
+  if (ratio <= 0.7) return "#3b82f6";
+  if (ratio <= 0.9) return "#1d4ed8";
+  return "#1e3a8a";
+}
+
+function renderLevelRows(tbodyId, levels, counts, total) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+
+  const rowsHtml = levels.map(lvl => `
+    <tr>
+      <td>${lvl}</td>
+      <td style="text-align:right; font-weight:600;">${counts[lvl] ?? 0}</td>
+    </tr>
+  `).join("");
+
+  tbody.innerHTML = `
+    ${rowsHtml}
+    <tr class="eskrim-total-row">
+      <td><strong>Toplam</strong></td>
+      <td style="text-align:right;"><strong>${total}</strong></td>
+    </tr>
+  `;
+}
+
+function populateEskrimCityFilter() {
+  const select = document.getElementById("eskrimCityFilter");
+  if (!select || typeof TURKEY_CITIES === "undefined") return;
+  if (select.options.length > 1) return;
+
+  const opts = TURKEY_CITIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  select.insertAdjacentHTML("beforeend", opts);
+}
+
+function selectEskrimCity(cityName) {
+  selectedEskrimCity = cityName || "";
+  const select = document.getElementById("eskrimCityFilter");
+  if (select) select.value = selectedEskrimCity;
+  renderTurkiyeEskrimPage();
+}
+
+function renderEskrimLegend(maxCount) {
+  const el = document.getElementById("eskrimLegend");
+  if (!el) return;
+  const stops = [
+    { label: "0", color: "#eef2f7" },
+    { label: "Az", color: "#bfdbfe" },
+    { label: "Orta", color: "#93c5fd" },
+    { label: "Yoğun", color: "#3b82f6" },
+    { label: `En Çok (${maxCount})`, color: "#1e3a8a" }
+  ];
+  el.innerHTML = stops.map(s => `
+    <span class="eskrim-legend-item">
+      <i style="background:${s.color};"></i>${s.label}
+    </span>
+  `).join("");
+}
+
+function applyChoroplethToSvg(byCityTotal) {
+  const mount = document.getElementById("turkeyChoroplethMount");
+  if (!mount) return;
+
+  const paths = mount.querySelectorAll("path[data-city]");
+  if (!paths.length) return;
+
+  const values = Array.from(byCityTotal.values());
+  const maxCount = values.length ? Math.max(...values) : 0;
+  const selectedKey = normalizeCityTr(selectedEskrimCity);
+
+  paths.forEach(p => {
+    const cityName = p.getAttribute("data-city") || "";
+    const key = normalizeCityTr(cityName);
+    const count = byCityTotal.get(key) || 0;
+
+    p.style.fill = getChoroplethColor(count, maxCount);
+    p.classList.toggle("is-selected", Boolean(selectedKey && key === selectedKey));
+
+    p.onmouseenter = () => {
+      const info = document.getElementById("eskrimHoverInfo");
+      if (info) info.textContent = `${cityName}: ${count} kayıtlı hakem/antrenör`;
+    };
+    p.onclick = () => {
+      selectEskrimCity(selectedKey === key ? "" : cityName);
+    };
+  });
+
+  renderEskrimLegend(maxCount);
+}
+
+function renderTurkiyeEskrimPage() {
+  populateEskrimCityFilter();
+  const stats = buildEskrimStats(state.users || [], selectedEskrimCity);
+  const scopeText = selectedEskrimCity ? selectedEskrimCity : "Türkiye Geneli";
+
+  const scopeEl = document.getElementById("eskrimScopeLabel");
+  if (scopeEl) scopeEl.textContent = `Kapsam: ${scopeText}`;
+
+  const refBadge = document.getElementById("eskrimRefereeScopeBadge");
+  const coachBadge = document.getElementById("eskrimCoachScopeBadge");
+  if (refBadge) refBadge.textContent = scopeText;
+  if (coachBadge) coachBadge.textContent = scopeText;
+
+  renderLevelRows("eskrimRefereeTableBody", ESKRIM_REFEREE_LEVELS, stats.refCounts, stats.refTotal);
+  renderLevelRows("eskrimCoachTableBody", ESKRIM_COACH_LEVELS, stats.coachCounts, stats.coachTotal);
+  applyChoroplethToSvg(stats.byCityTotal);
+}
