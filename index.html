@@ -7,51 +7,6 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="css/style.css" />
 </head>
-
-  <!-- Mevcut modalların -->
-  <div class="modal-backdrop" id="refereeListModal">...</div>
-  <div class="modal-backdrop" id="docPreviewModal">...</div>
-  <div class="modal-backdrop" id="rejectReasonModal">...</div>
-
-  <!-- Buraya: Müsabaka Düzenle modalı -->
-  <div class="modal-backdrop" id="editMatchModal" onclick="if(event.target===this) closeEditMatchModal()">
-    <div class="modal-card" style="max-width:520px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2 style="font-size:17px; font-weight:700;">Müsabakayı Düzenle</h2>
-        <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Kapat</button>
-      </div>
-      <form onsubmit="submitEditMatch(event)">
-        <input type="hidden" id="editMatchIdInput" />
-        <div class="form-grid">
-          <div class="form-group full">
-            <label>Müsabaka Adı</label>
-            <input type="text" id="editMatchTitle" required />
-          </div>
-          <div class="form-group">
-            <label>Başlangıç Tarihi</label>
-            <input type="date" id="editMatchStartDate" required />
-          </div>
-          <div class="form-group">
-            <label>Bitiş Tarihi</label>
-            <input type="date" id="editMatchEndDate" required />
-          </div>
-          <div class="form-group">
-            <label>Şehir</label>
-            <select id="editMatchCity" class="city-select" required></select>
-          </div>
-          <div class="form-group">
-            <label>Silah Branşları</label>
-            <input type="text" id="editMatchWeapons" required />
-          </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-          <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Vazgeç</button>
-          <button type="submit" class="btn-blue">Değişiklikleri Kaydet</button>
-        </div>
-      </form>
-    </div>
-  </div>
-  
 <body>
 
   <!-- 1. GİRİŞ & KAYIT (BAŞVURU) EKRANI -->
@@ -300,7 +255,11 @@
         </div>
       </div>
 
-      <nav class="nav-tabs" id="mainNavTabs"></nav>
+      <nav class="nav-tabs" id="mainNavTabs">
+        <button type="button" class="tab-btn" data-tab="turkiyeEskrim" onclick="switchTab('turkiyeEskrim')">
+          Türkiye'de Eskrim
+        </button>
+      </nav>
     </header>
 
     <div id="pendingAccountBanner" class="alert-banner" style="display:none; margin-top:16px;">
@@ -806,32 +765,32 @@
         <span class="role-badge role-master">Tek Ana Federasyon Hesabı</span>
       </div>
 
-       <div class="card-box">
-    <div class="master-table-toolbar">
-      <h3 class="sub-section-title" style="margin:0; border:none; padding:0;">Kullanıcı Rolleri ve Yetki Tanımları</h3>
-      <input
-        type="search"
-        id="masterUserSearch"
-        placeholder="Ara..."
-        oninput="renderMasterPanel()"
-        style="max-width:260px;"
-      />
-    </div>
-    <div class="master-users-scroll">
-      <table class="data-table master-role-matrix-table">
-        <thead>
-          <tr>
-            <th>Kullanıcı Adı</th>
-            <th>Rolü</th>
-            <th>Detay</th>
-            <th>Ekstra</th>
-          </tr>
-        </thead>
-        <tbody id="masterUsersBody"></tbody>
-      </table>
-    </div>
-  </div>
-      
+      <div class="card-box">
+        <div class="master-table-toolbar">
+          <h3 class="sub-section-title" style="margin:0; border:none; padding:0;">Kullanıcı Rolleri ve Yetki Tanımları</h3>
+          <input
+            type="search"
+            id="masterUserSearch"
+            placeholder="Ara..."
+            oninput="renderMasterPanel()"
+            style="max-width:260px;"
+          />
+        </div>
+        <div class="master-users-scroll">
+          <table class="data-table master-role-matrix-table">
+            <thead>
+              <tr>
+                <th>Kullanıcı Adı</th>
+                <th>Rolü</th>
+                <th>Detay</th>
+                <th>Ekstra</th>
+              </tr>
+            </thead>
+            <tbody id="masterUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card-box">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:14px;">
           <h3 class="sub-section-title" style="border:none; padding:0; margin:0;">Hakem Vize Belge Yönetimi</h3>
@@ -898,13 +857,73 @@
         </form>
 
         <div class="reg-section-spacer">
-          <h4 class="reg-sub-heading">Yayındaki Müsabakalar (İptal / Geri Al)</h4>
+          <h4 class="reg-sub-heading">Yayındaki Müsabakalar (Düzenle / İptal / Geri Al)</h4>
           <div id="masterMatchManageList"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-turkiyeEskrim" class="tab-panel" style="display:none;">
+      <div class="eskrim-page-header">
+        <div>
+          <h2 class="section-title" style="margin:0;">Türkiye'de Eskrim</h2>
+          <p class="portal-subtitle" id="eskrimScopeLabel">Kapsam: Türkiye Geneli</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <select id="eskrimCityFilter" onchange="selectEskrimCity(this.value)">
+            <option value="">Tüm Türkiye (81 İl)</option>
+          </select>
+          <button type="button" class="btn-ghost" onclick="selectEskrimCity('')">Genel Görünüme Dön</button>
+        </div>
+      </div>
+
+      <div class="eskrim-grid">
+        <div class="card-box eskrim-map-card">
+          <div id="turkeyChoroplethMount" class="turkey-map-mount"></div>
+          <div class="eskrim-legend" id="eskrimLegend"></div>
+          <div class="portal-subtitle" id="eskrimHoverInfo" style="margin-top:8px;">
+            Bir ilin üzerine gelin veya tıklayın.
+          </div>
+        </div>
+
+        <div class="eskrim-tables-col">
+          <div class="card-box eskrim-stat-card">
+            <div class="eskrim-card-head">
+              <h3>Hakemlik Seviyeleri</h3>
+              <span class="stats-pill" id="eskrimRefereeScopeBadge">Türkiye</span>
+            </div>
+            <table class="data-table eskrim-level-table">
+              <thead>
+                <tr>
+                  <th>Seviye</th>
+                  <th style="text-align:right;">Kişi Sayısı</th>
+                </tr>
+              </thead>
+              <tbody id="eskrimRefereeTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card-box eskrim-stat-card">
+            <div class="eskrim-card-head">
+              <h3>Antrenörlük Seviyeleri</h3>
+              <span class="stats-pill" id="eskrimCoachScopeBadge">Türkiye</span>
+            </div>
+            <table class="data-table eskrim-level-table">
+              <thead>
+                <tr>
+                  <th>Seviye</th>
+                  <th style="text-align:right;">Kişi Sayısı</th>
+                </tr>
+              </thead>
+              <tbody id="eskrimCoachTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
+  <!-- MODALLAR -->
   <div class="modal-backdrop" id="docPreviewModal" onclick="if(event.target===this) closeDocPreviewModal()">
     <div class="modal-card" style="max-width:860px; width:92vw;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:14px;">
@@ -921,31 +940,69 @@
     </div>
   </div>
 
-<div class="modal-backdrop" id="rejectReasonModal" onclick="if(event.target===this) closeRejectReasonModal()">
-  <div class="modal-card" style="max-width:480px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="font-size:17px; font-weight:700;">Belge Reddetme Gerekçesi</h2>
-      <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Kapat</button>
+  <div class="modal-backdrop" id="rejectReasonModal" onclick="if(event.target===this) closeRejectReasonModal()">
+    <div class="modal-card" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:17px; font-weight:700;">Belge Reddetme Gerekçesi</h2>
+        <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Kapat</button>
+      </div>
+      <form onsubmit="submitRejectDocReason(event)">
+        <input type="hidden" id="rejectDocIdInput" />
+        <p id="rejectDocMeta" class="portal-subtitle" style="margin-bottom:10px;"></p>
+        <div class="form-group" style="margin-bottom:14px;">
+          <label>Neden reddedildi? (Hakeme not olarak iletilir)</label>
+          <textarea
+            id="rejectReasonInput"
+            rows="4"
+            placeholder="Örn: Dekont okunmuyor, tarih güncel değil veya ıslak imza eksik."
+            required
+          ></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Vazgeç</button>
+          <button type="submit" class="btn-red">Reddet ve Not Gönder</button>
+        </div>
+      </form>
     </div>
-    <form onsubmit="submitRejectDocReason(event)">
-      <input type="hidden" id="rejectDocIdInput" />
-      <p id="rejectDocMeta" class="portal-subtitle" style="margin-bottom:10px;"></p>
-      <div class="form-group" style="margin-bottom:14px;">
-        <label>Neden reddedildi? (Hakeme not olarak iletilir)</label>
-        <textarea
-          id="rejectReasonInput"
-          rows="4"
-          placeholder="Örn: Dekont okunmuyor, tarih güncel değil veya ıslak imza eksik."
-          required
-        ></textarea>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" class="btn-ghost" onclick="closeRejectReasonModal()">Vazgeç</button>
-        <button type="submit" class="btn-red">Reddet ve Not Gönder</button>
-      </div>
-    </form>
   </div>
-</div>
+
+  <div class="modal-backdrop" id="editMatchModal" onclick="if(event.target===this) closeEditMatchModal()">
+    <div class="modal-card" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="font-size:17px; font-weight:700;">Müsabakayı Düzenle</h2>
+        <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Kapat</button>
+      </div>
+      <form onsubmit="submitEditMatch(event)">
+        <input type="hidden" id="editMatchIdInput" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Müsabaka Adı</label>
+            <input type="text" id="editMatchTitle" required />
+          </div>
+          <div class="form-group">
+            <label>Başlangıç Tarihi</label>
+            <input type="date" id="editMatchStartDate" required />
+          </div>
+          <div class="form-group">
+            <label>Bitiş Tarihi</label>
+            <input type="date" id="editMatchEndDate" required />
+          </div>
+          <div class="form-group">
+            <label>Şehir</label>
+            <select id="editMatchCity" class="city-select" required></select>
+          </div>
+          <div class="form-group">
+            <label>Silah Branşları</label>
+            <input type="text" id="editMatchWeapons" required />
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-ghost" onclick="closeEditMatchModal()">Vazgeç</button>
+          <button type="submit" class="btn-blue">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="modal-backdrop" id="refereeListModal" onclick="if(event.target===this) closeRefereeListModal()">
     <div class="modal-card" id="printableRefereeList">
@@ -1042,6 +1099,7 @@
   <script src="js/state.js"></script>
   <script src="js/ui-referee.js"></script>
   <script src="js/ui-admin.js"></script>
+  <script src="js/ui-stats.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
