@@ -987,3 +987,101 @@ table.data-table th {
   padding: 6px 8px;
   font-size: 12.5px;
 }
+
+.eskrim-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.eskrim-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.eskrim-tables-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.eskrim-stat-card {
+  margin: 0;
+}
+
+.eskrim-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.eskrim-card-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.eskrim-level-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+.eskrim-total-row td {
+  border-top: 2px solid var(--border, #cbd5e1);
+  background: rgba(15, 23, 42, 0.03);
+}
+
+.turkey-map-mount svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.turkey-map-mount path[data-city] {
+  stroke: #ffffff;
+  stroke-width: 0.9;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.turkey-map-mount path[data-city]:hover {
+  opacity: 0.82;
+}
+
+.turkey-map-mount path[data-city].is-selected {
+  stroke: #0f172a;
+  stroke-width: 2;
+}
+
+.eskrim-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.eskrim-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eskrim-legend-item i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+}
+
+@media (max-width: 960px) {
+  .eskrim-grid {
+    grid-template-columns: 1fr;
+  }
+}
